@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F7FA">
+  <meta name="description" content="Aiguail — 朝雾智境。A technology brand in formation.">
+  <meta property="og:title" content="Aiguail — 朝雾智境">
+  <meta property="og:description" content="Clarity for what comes next.">
+  <title>Aiguail — 朝雾智境</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{
+      --ink:#0A0D12;
+      --muted:#6B7280;
+      --muted2:#9198A3;
+      --paper:#F5F7FA;
+      --white:#FFFFFF;
+      --blue:#0A64FF;
+      --cyan:#5AD8FF;
+      --line:rgba(10,13,18,.10);
+      --line-dark:rgba(255,255,255,.12);
+      --max:1240px;
+      --shadow:0 30px 80px rgba(18,41,80,.13);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 580px at 82% 8%,rgba(90,216,255,.16),transparent 72%),
+        radial-gradient(720px 420px at 15% 17%,rgba(10,100,255,.08),transparent 72%),
+        var(--paper);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",
+        "PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .container{width:min(calc(100% - 40px),var(--max));margin:auto}
+
+    /* nav */
+    .nav{
+      position:fixed;inset:0 0 auto 0;z-index:100;
+      background:rgba(245,247,250,.70);
+      backdrop-filter:blur(20px) saturate(1.3);
+      border-bottom:1px solid rgba(10,13,18,.055);
+    }
+    .nav-in{
+      height:76px;display:flex;align-items:center;justify-content:space-between;gap:28px
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:780;letter-spacing:-.035em
+    }
+    .brand-mark{
+      width:44px;height:34px;display:grid;place-items:center;
+      border-radius:10px 4px 10px 4px;
+      background:#0A0D12;color:#fff;font-weight:900;letter-spacing:-.12em;font-size:17px;
+      box-shadow:0 10px 30px rgba(0,0,0,.10)
+    }
+    .brand-name{font-size:17px}
+    .nav-links{display:flex;align-items:center;gap:26px;font-size:13px;color:#4C5562}
+    .nav-links a{transition:.2s ease}
+    .nav-links a:hover{color:#0A0D12}
+    .nav-pill{
+      padding:8px 11px;border:1px solid var(--line);border-radius:999px;
+      background:rgba(255,255,255,.6);display:flex;align-items:center;gap:8px
+    }
+    .dot{width:7px;height:7px;border-radius:50%;background:#26B36F;box-shadow:0 0 0 4px rgba(38,179,111,.10)}
+
+    /* hero */
+    .hero{min-height:100svh;display:flex;align-items:center;padding:140px 0 86px;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.07fr .93fr;gap:64px;align-items:center}
+    .meta{
+      display:flex;align-items:center;gap:12px;color:#737B87;font-size:12px;
+      text-transform:uppercase;letter-spacing:.16em;font-weight:700
+    }
+    .meta-line{width:34px;height:1px;background:#A4ABB5}
+    .hero h1{
+      margin:26px 0 0;
+      font-size:clamp(72px,10.6vw,154px);
+      line-height:.83;
+      letter-spacing:-.085em;
+      font-weight:860;
+    }
+    .hero h1 .ai{
+      display:inline-block;
+      background:linear-gradient(135deg,#05070B 0%,#0A0D12 48%,#0A64FF 120%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      position:relative;
+    }
+    .hero h1 .ai:after{
+      content:"";position:absolute;height:.055em;width:.95em;left:.08em;bottom:.05em;
+      background:linear-gradient(90deg,#0A64FF,#5AD8FF);border-radius:99px;
+      transform:skewX(-26deg);opacity:.95
+    }
+    .hero h1 .rest{color:#0B0E13}
+    .hero-copy{
+      margin:34px 0 0;max-width:660px;
+      font-size:clamp(24px,2.45vw,37px);
+      line-height:1.2;letter-spacing:-.04em;font-weight:560
+    }
+    .hero-copy span{color:#6A7280;font-weight:470}
+    .hero-bottom{margin-top:42px;display:flex;align-items:center;gap:18px;color:#6E7682;font-size:14px}
+    .hero-bottom b{color:#161A20;font-weight:700}
+
+    .stage{position:relative;min-height:560px;display:grid;place-items:center}
+    .stage:before,.stage:after{
+      content:"";position:absolute;border:1px solid rgba(10,100,255,.12);border-radius:50%
+    }
+    .stage:before{width:530px;height:220px;transform:rotate(-20deg)}
+    .stage:after{width:440px;height:560px;transform:rotate(40deg);border-color:rgba(10,13,18,.08)}
+    .core{
+      width:min(420px,86vw);aspect-ratio:1;
+      border-radius:34% 66% 45% 55% / 58% 36% 64% 42%;
+      background:
+        radial-gradient(circle at 31% 26%,rgba(255,255,255,.95) 0 4%,transparent 5%),
+        radial-gradient(circle at 36% 29%,rgba(255,255,255,.45),transparent 17%),
+        linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.07) 38%),
+        linear-gradient(145deg,#56D7FF,#0A64FF 47%,#0B1F58 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.45),
+        inset -30px -30px 65px rgba(0,12,42,.20),
+        0 55px 120px rgba(25,77,170,.20);
+      position:relative;z-index:2;transform:rotate(7deg);
+      animation:float 8s ease-in-out infinite
+    }
+    .core:after{
+      content:"AI";position:absolute;inset:0;display:grid;place-items:center;
+      color:#fff;font-size:clamp(100px,12vw,164px);font-weight:900;letter-spacing:-.12em;
+      transform:rotate(-7deg) translateX(-.03em);
+      text-shadow:0 14px 46px rgba(4,31,90,.17)
+    }
+    .stage-badge{
+      position:absolute;z-index:4;right:4%;bottom:10%;
+      padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.82);
+      backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.86);
+      box-shadow:0 20px 48px rgba(18,41,80,.12);
+      color:#424A56;font-size:12px;line-height:1.5
+    }
+    .stage-badge b{display:block;color:#0B0E13;font-size:14px;margin-bottom:2px}
+    @keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+
+    /* shared */
+    section.block{padding:118px 0}
+    .border-top{border-top:1px solid var(--line)}
+    .section-grid{display:grid;grid-template-columns:.68fr 1.32fr;gap:74px}
+    .label{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#7C8490;font-weight:700}
+    .display{
+      margin:0;font-size:clamp(36px,5.2vw,72px);line-height:1.04;
+      letter-spacing:-.058em;font-weight:730
+    }
+    .display .blue{color:var(--blue)}
+    .body-copy{max-width:710px;color:#5F6875;font-size:17px;line-height:1.82;margin:34px 0 0}
+    .body-copy strong{color:#171B21;font-weight:650}
+
+    .lexicon{
+      margin-top:52px;padding:30px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      display:grid;grid-template-columns:190px 1fr;gap:28px
+    }
+    .lex-word{font-size:28px;letter-spacing:-.04em;font-weight:750}
+    .lex-text{color:#636C78;line-height:1.72}
+    .lex-text b{color:#171B21}
+
+    .values{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+    .value{
+      min-height:260px;padding:28px;border:1px solid var(--line);
+      border-radius:24px;background:rgba(255,255,255,.56);backdrop-filter:blur(10px);
+      transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease
+    }
+    .value:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:rgba(10,100,255,.18)}
+    .value .n{font-size:11px;letter-spacing:.14em;color:#8B929C}
+    .value h3{margin:72px 0 12px;font-size:27px;letter-spacing:-.045em}
+    .value p{margin:0;color:#69717D;line-height:1.7;font-size:14px}
+
+    .identity{
+      display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:54px
+    }
+    .panel{
+      border:1px solid var(--line);border-radius:26px;background:#fff;min-height:430px;
+      padding:34px;overflow:hidden;position:relative
+    }
+    .panel.dark{background:#0B0E13;color:#fff;border-color:#0B0E13}
+    .panel-title{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#8B929C}
+    .panel.dark .panel-title{color:#8D96A5}
+    .logo-demo{
+      position:absolute;left:34px;right:34px;bottom:38px;
+      font-size:clamp(52px,7vw,98px);font-weight:860;letter-spacing:-.08em;line-height:.88
+    }
+    .logo-demo .ai{position:relative}
+    .logo-demo .ai:after{
+      content:"";position:absolute;height:.06em;width:.92em;left:.07em;bottom:.04em;
+      background:#0A64FF;transform:skewX(-28deg);border-radius:99px
+    }
+    .cn-lock{
+      position:absolute;left:34px;bottom:36px;font-weight:700;font-size:clamp(28px,4vw,48px);
+      letter-spacing:.02em
+    }
+    .cn-lock small{
+      display:block;margin-top:14px;font-size:13px;color:#8F98A6;font-weight:500;letter-spacing:.08em
+    }
+
+    .coming{
+      padding:132px 0 102px;background:#090B10;color:#fff;position:relative;overflow:hidden
+    }
+    .coming:before{
+      content:"";position:absolute;width:900px;height:900px;border-radius:50%;
+      background:radial-gradient(circle,rgba(10,100,255,.33),transparent 66%);
+      right:-250px;top:-420px
+    }
+    .coming .label{position:relative;color:#8D96A5}
+    .coming h2{
+      position:relative;margin:22px 0 0;max-width:1000px;
+      font-size:clamp(50px,7.4vw,102px);line-height:.95;letter-spacing:-.065em;font-weight:720
+    }
+    .coming p{
+      position:relative;max-width:650px;margin:30px 0 0;color:#A8B0BB;font-size:17px;line-height:1.75
+    }
+    .signature{
+      position:relative;margin-top:68px;padding-top:24px;border-top:1px solid var(--line-dark);
+      display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#858E9B;font-size:13px
+    }
+    .signature b{color:#E9EDF3;font-weight:600}
+
+    footer{background:#090B10;border-top:1px solid var(--line-dark);color:#7F8895;padding:24px 0 34px;font-size:12px}
+    .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .foot .cn{color:#D3D9E1}
+
+    @media(max-width:900px){
+      .hero-grid,.section-grid{grid-template-columns:1fr}
+      .hero-grid{gap:40px}
+      .stage{min-height:410px}
+      .core{width:310px}
+      .stage:before{width:370px;height:150px}
+      .stage:after{width:300px;height:390px}
+      .values,.identity{grid-template-columns:1fr}
+      .nav-links a{display:none}
+      .hero h1{font-size:76px}
+      .panel{min-height:330px}
+    }
+    @media(max-width:560px){
+      .container{width:min(calc(100% - 28px),var(--max))}
+      .nav-in{height:68px}
+      .brand-name{font-size:16px}
+      .nav-pill{font-size:11px}
+      .hero{padding-top:112px}
+      .hero h1{font-size:62px}
+      .hero-copy{font-size:24px}
+      .stage{min-height:350px}
+      .core{width:250px}
+      .stage-badge{right:0;bottom:4%}
+      section.block{padding:86px 0}
+      .lexicon{grid-template-columns:1fr}
+      .display{font-size:42px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *{scroll-behavior:auto!important}
+      .core{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-in">
+      <a class="brand" href="#top" aria-label="Aiguail home">
+        <span class="brand-mark">AI</span>
+        <span class="brand-name">Aiguail</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#name">Name</a>
+        <a href="#principles">Principles</a>
+        <a href="#identity">Identity</a>
+        <span class="nav-pill"><span class="dot"></span> In formation</span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="meta"><span class="meta-line"></span> Technology · Beijing</div>
+          <h1><span class="ai">AI</span><span class="rest">guail</span></h1>
+          <p class="hero-copy">Clarity for what comes next. <span>We’re building quietly.</span></p>
+          <div class="hero-bottom">
+            <b>朝雾智境</b><span>—</span><span>Founded around a name before a product.</span>
+          </div>
+        </div>
+        <div class="stage" aria-hidden="true">
+          <div class="core"></div>
+          <div class="stage-badge"><b>Aiguail</b>Brand system · 2026</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="name" class="block border-top">
+      <div class="container section-grid">
+        <div class="label">01 · The name</div>
+        <div>
+          <h2 class="display">A rare word for <span class="blue">morning dew</span>, carrying two letters that already define an era.</h2>
+          <p class="body-copy">
+            <strong>Aiguail</strong> is a rare French word associated with dew resting on grass and leaves at daybreak.
+            The name appealed to us because it feels natural and quiet, while beginning with <strong>AI</strong> —
+            a completely different kind of language. That tension is the identity.
+          </p>
+          <div class="lexicon">
+            <div class="lex-word">aiguail</div>
+            <div class="lex-text">
+              <b>French · noun</b><br>
+              Morning dew; moisture resting on grass and leaves at daybreak.<br>
+              <span style="color:#9097A2">A word from nature, repurposed as a technology brand.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="principles" class="block border-top">
+      <div class="container">
+        <div class="label">02 · Principles</div>
+        <div class="values">
+          <article class="value">
+            <div class="n">01 / CLEAR</div>
+            <h3>Clarity</h3>
+            <p>Good technology should reduce noise, lower friction and leave people with a clearer sense of what matters.</p>
+          </article>
+          <article class="value">
+            <div class="n">02 / QUIET</div>
+            <h3>Restraint</h3>
+            <p>We prefer precision over spectacle. Useful systems do not need to constantly announce themselves.</p>
+          </article>
+          <article class="value">
+            <div class="n">03 / OPEN</div>
+            <h3>Possibility</h3>
+            <p>The brand remains intentionally broad. Software, AI and future products can grow under one identity.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="identity" class="block border-top">
+      <div class="container section-grid">
+        <div class="label">03 · Identity</div>
+        <div>
+          <h2 class="display">One name. Two languages. <span class="blue">One direction.</span></h2>
+          <p class="body-copy">
+            The English identity is built around the tension inside the word itself: <strong>AI</strong> is explicit,
+            while the rest of the name remains unfamiliar enough to feel ownable. The Chinese identity,
+            <strong>朝雾智境</strong>, keeps the atmosphere of morning mist while introducing the idea of intelligence and a new domain.
+          </p>
+          <div class="identity">
+            <div class="panel">
+              <div class="panel-title">Primary wordmark</div>
+              <div class="logo-demo"><span class="ai">AI</span>guail</div>
+            </div>
+            <div class="panel dark">
+              <div class="panel-title">Chinese identity</div>
+              <div class="cn-lock">
+                朝雾智境
+                <small>CHAO WU ZHI JING · BEIJING</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="coming">
+      <div class="container">
+        <div class="label">04 · Now</div>
+        <h2>Nothing to announce yet.<br>That’s intentional.</h2>
+        <p>
+          Aiguail is still taking shape. The company is being formed, the product direction is open,
+          and the website is here simply to establish the name. More will appear when there is something worth showing.
+        </p>
+        <div class="signature">
+          <span><b>Aiguail</b> · 朝雾智境</span>
+          <span>Beijing · 2026</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <span>© <span id="year"></span> Aiguail</span>
+      <span class="cn">朝雾智境（北京）科技有限公司 · 拟用名称</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
