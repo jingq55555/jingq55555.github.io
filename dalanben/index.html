@@ -153,8 +153,8 @@ function slide(n,i,total){
  collapse.onclick=()=>adjustComments(()=>{visibleLimit=batch});
  syncComments();
  function revealInput(){const feed=$('feed'),r=input.getBoundingClientRect(),fr=feed.getBoundingClientRect(),nav=document.querySelector('.bottom').getBoundingClientRect(),bottom=document.body.classList.contains('nav-hidden')?fr.bottom-12:Math.min(fr.bottom,nav.top-10);if(r.bottom>bottom)feed.scrollTop+=r.bottom-bottom;if(r.top<fr.top+8)feed.scrollTop-=fr.top+8-r.top}
- let navWasHidden=false;input.onfocus=()=>{navWasHidden=document.body.classList.contains('nav-hidden');$('feed').classList.add('is-editing');document.body.classList.add('comment-editing');setNavHidden(true);requestAnimationFrame(revealInput)};
- input.onblur=()=>{$('feed').classList.remove('is-editing');document.body.classList.remove('comment-editing');setNavHidden(navWasHidden)};
+ input.onfocus=()=>{$('feed').classList.add('is-editing');document.body.classList.add('comment-editing');setNavHidden(true);requestAnimationFrame(revealInput)};
+ input.onblur=()=>{$('feed').classList.remove('is-editing');document.body.classList.remove('comment-editing')};
  input.oninput=()=>{send.disabled=!input.value.trim()};
  form.onsubmit=e=>{e.preventDefault();const t=input.value.trim();if(!t)return;if(!Array.isArray(data.comments[n.id]))data.comments[n.id]=[];data.comments[n.id].push(t);const ok=persist();input.value='';send.disabled=true;syncComments();revealInput();input.blur();if(!ok)notice('浏览器存储不可用，本次评论仅临时保留')};
  return a
@@ -208,7 +208,7 @@ function installReadingNav(){
  feed.addEventListener('touchend',()=>{touch=null},{passive:true});feed.addEventListener('touchcancel',()=>{touch=null},{passive:true});
  feed.addEventListener('wheel',e=>{const now=performance.now(),sign=Math.sign(e.deltaY);if(now-wheelTime>180||sign!==wheelDirection)wheelAmount=0;wheelTime=now;wheelDirection=sign;wheelAmount+=e.deltaY;if(Math.abs(wheelAmount)>32){direction(wheelAmount);wheelAmount=0}},{passive:true});
  $('navReveal').onclick=()=>setNavHidden(false);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&allowed())setNavHidden(false);if(!allowed()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;if(['ArrowDown','PageDown'].includes(e.key))direction(1);if(['ArrowUp','PageUp'].includes(e.key))direction(-1)});
+ document.addEventListener('keydown',e=>{if(!allowed()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;if(['ArrowDown','PageDown'].includes(e.key))direction(1);if(['ArrowUp','PageUp'].includes(e.key))direction(-1)});
 }
 function installGlassNav(){
  const nav=document.querySelector('.bottom'),buttons=[...nav.querySelectorAll('button[data-nav]')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
