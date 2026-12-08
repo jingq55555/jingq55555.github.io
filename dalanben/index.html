@@ -67,9 +67,55 @@ body.nav-hidden:not(.comment-editing) .nav-reveal{display:grid}
 .like-feedback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;color:#ff5278;filter:drop-shadow(0 2px 9px #1113);animation:like-pop .55s ease both}.like-feedback .ico{width:76px;height:76px;fill:currentColor;stroke:#fff;stroke-width:.8}
 @keyframes like-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-63%) scale(.95)}}
 @media(prefers-reduced-motion:reduce){.like-feedback{animation:none;opacity:1}.bottom{transition:none}}
+
+/* Profile only — preserve the existing reading homepage. */
+body[data-profile-view="true"] .top{border-bottom:0;background:#fff}
+body[data-profile-view="true"] .mobilebar .brand,body[data-profile-view="true"] .mobilebar>.iconbtn{visibility:hidden;pointer-events:none}
+body[data-profile-view="true"] .mobilebar::after{content:"个人主页";grid-column:2;grid-row:1;text-align:center;font-size:16px;font-weight:750;color:#171717;pointer-events:none}
+body[data-profile-view="true"] .mobilebar>.iconbtn{grid-column:3;grid-row:1}
+body[data-profile-view="true"] .site{padding:0 0 var(--nav-space);background:white;box-shadow:none}
+body[data-profile-view="true"] .profile{padding:18px 20px 19px;text-align:center;color:#171717}
+.profile-identity{display:flex;flex-direction:column;align-items:center;gap:3px}
+.profile-avatar{width:88px;height:88px;border-radius:50%;background:#f1f2f3;color:#60636a;font-size:32px;font-weight:650;display:grid;place-items:center;margin-bottom:8px}
+.profile-identity h2{margin:0;font-size:22px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.profile #profileHandle{margin:0;font-size:13px;color:#777;font-weight:450}
+.profile-stats{display:flex;justify-content:center;margin:20px auto 17px;max-width:300px}
+.profile-stats>div{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.profile-stats>div+div::before{content:"";position:absolute;left:0;top:10px;height:23px;width:1px;background:#eee}
+.profile .profile-stats strong{font-size:19px;font-weight:750;line-height:1.3;font-variant-numeric:tabular-nums}
+.profile-stats span{font-size:12px;color:#777}
+.profile-edit-actions{display:flex;justify-content:center}
+.profile-edit-actions button{min-height:41px;padding:9px 28px;border-radius:6px;background:#f1f2f3;color:#171717;font-size:14px;font-weight:650;min-width:140px}
+.profile .profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;color:#333;margin:12px auto 0;max-width:300px;font-size:14px}
+.profile-edit-form{text-align:left;margin:16px auto 0;max-width:350px;display:grid;gap:12px}
+.profile-edit-form label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.profile-edit-form input,.profile-edit-form textarea{border:1px solid #e5e5e5;border-radius:6px;padding:9px 10px;font-size:16px;width:100%;background:#fafafa;resize:vertical}
+.profile-edit-form>div{display:flex;justify-content:flex-end;gap:16px}
+.profile-edit-form>div button{min-height:40px;padding:6px 14px;color:#222}
+.profile-edit-form>div button[type=submit]{font-weight:700;background:#222;color:#fff;border-radius:6px}
+body[data-profile-view="true"] .profiletabs{height:53px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;border-bottom:1px solid #eee}
+body[data-profile-view="true"] .profiletabs button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:#999;font-weight:550}
+body[data-profile-view="true"] .profiletabs button .ico{width:21px;height:21px}
+body[data-profile-view="true"] .profiletabs button[aria-pressed=true]{color:#171717;font-weight:700}
+body[data-profile-view="true"] .profiletabs button[aria-pressed=true]::after{bottom:0;left:17%;right:17%;width:auto;background:#171717;height:2px}
+body[data-profile-view="true"] .feed:not(.immersive-feed){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+body[data-profile-view="true"] .card{display:block;border:0;position:relative;padding:0;overflow:hidden}
+body[data-profile-view="true"] .card .open{display:block;width:100%;position:relative;aspect-ratio:3/4;overflow:hidden}
+body[data-profile-view="true"] .card .cover{width:100%;height:100%;border-radius:0;padding:10px 8px}
+body[data-profile-view="true"] .card .cover-title{font-size:clamp(14px,4vw,23px);line-height:1.2}
+body[data-profile-view="true"] .card .cover .tag{font-size:9px}
+body[data-profile-view="true"] .card .details,body[data-profile-view="true"] .card .meta{display:none}
+body[data-profile-view="true"] .empty{padding:55px 20px;color:#969696;font-size:13px}
+.profile-empty-icon{width:36px;height:36px;margin:0 auto 12px;display:block;color:#b0b0b0}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
-<main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><div id="profile" class="profile" hidden><strong>我的主页</strong><p>原型 · 笔记、关注与收藏仅保存在当前浏览器。</p></div><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true">笔记</button><button data-profile="saved" type="button" aria-pressed="false">收藏</button><button data-profile="liked" type="button" aria-pressed="false">赞过</button></nav><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
+<main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
+<div class="profile-identity"><div id="profileAvatar" class="profile-avatar" aria-hidden="true">我</div><h2 id="profileName">我</h2><p id="profileHandle">@本机用户</p></div>
+<div class="profile-stats" aria-label="账号统计"><div><strong id="profileFollowing">0</strong><span>关注</span></div><div><strong>—</strong><span>粉丝</span></div><div><strong id="profileReceived">0</strong><span>获赞</span></div></div>
+<div class="profile-edit-actions"><button type="button" id="editProfile" aria-expanded="false">编辑资料</button></div>
+<p id="profileBio" class="profile-bio" hidden></p>
+<form id="profileEditForm" class="profile-edit-form" hidden><label>昵称<input id="editName" maxlength="24" required></label><label>简介<textarea id="editBio" maxlength="120" rows="2"></textarea></label><div><button type="button" id="cancelProfileEdit">取消</button><button type="submit">保存</button></div></form>
+</section><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true" aria-label="笔记"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4h4v16H4zM11 4h2v16h-2zM16 4h4v16h-4z"/></svg><span>笔记</span></button><button data-profile="saved" type="button" aria-pressed="false" aria-label="收藏"><span data-icon="star" aria-hidden="true"></span><span>收藏</span></button><button data-profile="liked" type="button" aria-pressed="false" aria-label="赞过"><span data-icon="heart" aria-hidden="true"></span><span>赞过</span></button></nav><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
 <nav class="bottom" aria-label="主导航"><span class="glass-lens" aria-hidden="true"></span><button class="mainhome" type="button" data-nav="feed" aria-pressed="true"><span data-icon="home" aria-hidden="true"></span><span>首页</span></button><button type="button" class="add" data-nav="write" aria-label="发布笔记"><span data-icon="plus" aria-hidden="true"></span></button><button type="button" data-nav="profile" aria-pressed="false"><span data-icon="user" aria-hidden="true"></span><span>我</span></button></nav>
 <button type="button" id="navReveal" class="nav-reveal" aria-label="显示底部导航"></button>
 <dialog id="compose" class="compose" aria-labelledby="composeLabel"><div class="dialog-top"><strong id="composeLabel">写笔记</strong><button type="button" class="close" id="closeCompose" aria-label="关闭编辑器">✕</button></div><form id="form"><p class="note">这是预览。发布的笔记只保存在当前浏览器，其他人看不到。</p><label class="field">标题<input name="title" maxlength="60" required placeholder="给这条笔记起个标题"></label><label class="field">分类<select name="category"></select></label><label class="field">正文<textarea name="body" maxlength="3500" required placeholder="把你的发现、过程或来源写下来…"></textarea></label><div class="form-actions"><button class="primary" type="submit">保存到本机</button></div></form></dialog>
@@ -160,7 +206,20 @@ function slide(n,i,total){
  return a
 }
 function jumpToNote(id){navigate('feed');const target=[...$('feed').children].find(n=>n.dataset.note===id);if(target)$('feed').scrollTop=target.offsetTop}
-function render(){document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.querySelector('.site').classList.toggle('immersive',immersive);feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+
+const profileStorageKey='aiguail.dalanben.profile.v1';
+let profileInfo={name:'我',bio:''};
+try{const saved=JSON.parse(localStorage.getItem(profileStorageKey)||'null');if(saved&&typeof saved==='object'){profileInfo={name:typeof saved.name==='string'&&saved.name.trim()?saved.name.slice(0,24):'我',bio:typeof saved.bio==='string'?saved.bio.slice(0,120):''}}}catch{}
+function syncProfile(){
+ $('profileName').textContent=profileInfo.name;$('profileAvatar').textContent=Array.from(profileInfo.name)[0]||'我';$('profileBio').textContent=profileInfo.bio;$('profileBio').hidden=!profileInfo.bio;
+ $('profileFollowing').textContent=data.following.length;$('profileReceived').textContent=data.mine.reduce((sum,n)=>sum+Number(n.likes||0),0);
+}
+function setProfileEditing(open){$('profileEditForm').hidden=!open;$('editProfile').setAttribute('aria-expanded',String(open));if(open){$('editName').value=profileInfo.name;$('editBio').value=profileInfo.bio;$('editName').focus()}}
+$('editProfile').onclick=()=>setProfileEditing($('profileEditForm').hidden);
+$('cancelProfileEdit').onclick=()=>setProfileEditing(false);
+$('profileEditForm').onsubmit=e=>{e.preventDefault();const name=$('editName').value.trim();if(!name)return;profileInfo={name,bio:$('editBio').value.trim()};let ok=true;try{localStorage.setItem(profileStorageKey,JSON.stringify(profileInfo))}catch{ok=false}syncProfile();setProfileEditing(false);notice(ok?'资料已保存':'本次修改仅临时保留')};
+
+function render(){document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.profileView=String(profile);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
@@ -243,7 +302,7 @@ function installGlassNav(){
  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(nav);else window.addEventListener('resize',resize);
  resize();
 }
-function navigate(view){setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile')state.profile='mine';render();$('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
+function navigate(view){setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile'){state.profile='mine';setProfileEditing(false)}render();$('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
 for(const cat of categories)if(cat!=='全部'){const o=el('option','',cat);o.value=cat;$('form').elements.category.add(o)}
 for(const n of document.querySelectorAll('[data-icon]'))n.innerHTML=icons[n.dataset.icon]||'';
 for(const n of document.querySelectorAll('[data-nav]'))n.addEventListener('click',()=>navigate(n.dataset.nav));
