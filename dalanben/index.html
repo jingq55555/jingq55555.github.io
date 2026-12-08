@@ -47,10 +47,31 @@ dialog{width:min(100%,600px);max-width:100%;max-height:92dvh;border:0;border-rad
 .note-comments .comment-row .avatar{width:26px;height:26px}
 .note-comments .inline-comment-form{margin-top:7px}
 .immersive-feed.is-adjusting{scroll-snap-type:none}
+
+/* Reading viewport: release actual space when the floating navigation is hidden. */
+:root{--dock-room:var(--nav-space)}
+.site.immersive{height:calc(100vh - var(--head) - var(--dock-room));height:calc(100dvh - var(--head) - var(--dock-room));min-height:0}
+body.nav-hidden{--dock-room:0px}
+.site.immersive .slide{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body:not(.nav-hidden) .site.immersive .slide{padding-bottom:12px}
+.bottom{transition:transform .23s ease,opacity .18s ease,visibility .23s}
+body.nav-hidden .bottom{transform:translate(-50%,calc(100% + 30px + env(safe-area-inset-bottom,0px)));opacity:0;visibility:hidden;pointer-events:none}
+.nav-reveal{position:fixed;z-index:21;left:50%;bottom:env(safe-area-inset-bottom,0px);transform:translateX(-50%);width:58px;height:19px;display:none;place-items:center;padding:0;background:transparent}
+.nav-reveal::after{content:"";width:32px;height:4px;border-radius:4px;background:#aeb2ba}
+body.nav-hidden:not(.comment-editing) .nav-reveal{display:grid}
+.immersive-feed.is-resizing{scroll-snap-type:none;overflow-anchor:none}
+.comments-head .note-heart{display:flex;align-items:center;gap:5px;min-height:44px;min-width:44px;padding:4px 0 4px 10px;font-size:13px;color:#777;font-weight:500}
+.comments-head .note-heart .ico{width:22px;height:22px}
+.comments-head .note-heart[aria-pressed=true]{color:#e84269}
+.slide>.cover,.slide-copy{touch-action:pan-y}
+.like-feedback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;color:#ff5278;filter:drop-shadow(0 2px 9px #1113);animation:like-pop .55s ease both}.like-feedback .ico{width:76px;height:76px;fill:currentColor;stroke:#fff;stroke-width:.8}
+@keyframes like-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-63%) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.like-feedback{animation:none;opacity:1}.bottom{transition:none}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><div id="profile" class="profile" hidden><strong>我的主页</strong><p>原型 · 笔记、关注与收藏仅保存在当前浏览器。</p></div><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true">笔记</button><button data-profile="saved" type="button" aria-pressed="false">收藏</button><button data-profile="liked" type="button" aria-pressed="false">赞过</button></nav><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
 <nav class="bottom" aria-label="主导航"><span class="glass-lens" aria-hidden="true"></span><button class="mainhome" type="button" data-nav="feed" aria-pressed="true"><span data-icon="home" aria-hidden="true"></span><span>首页</span></button><button type="button" class="add" data-nav="write" aria-label="发布笔记"><span data-icon="plus" aria-hidden="true"></span></button><button type="button" data-nav="profile" aria-pressed="false"><span data-icon="user" aria-hidden="true"></span><span>我</span></button></nav>
+<button type="button" id="navReveal" class="nav-reveal" aria-label="显示底部导航"></button>
 <dialog id="compose" class="compose" aria-labelledby="composeLabel"><div class="dialog-top"><strong id="composeLabel">写笔记</strong><button type="button" class="close" id="closeCompose" aria-label="关闭编辑器">✕</button></div><form id="form"><p class="note">这是预览。发布的笔记只保存在当前浏览器，其他人看不到。</p><label class="field">标题<input name="title" maxlength="60" required placeholder="给这条笔记起个标题"></label><label class="field">分类<select name="category"></select></label><label class="field">正文<textarea name="body" maxlength="3500" required placeholder="把你的发现、过程或来源写下来…"></textarea></label><div class="form-actions"><button class="primary" type="submit">保存到本机</button></div></form></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
@@ -88,7 +109,7 @@ function toggle(k,id){const a=data[k],i=a.indexOf(id);if(i>=0)a.splice(i,1);else
 function cover(n){const c=el('div','cover '+n.palette);c.style.setProperty('--ratio',n.ratio);c.append(el('span','tag',n.category),el('span','cover-title',n.kicker),el('span','cover-note',n.id.startsWith('local-')?'我的本机笔记':'大蓝本儿 · 示例笔记'));const v=el('span','art');v.setAttribute('aria-hidden','true');v.innerHTML='<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5">'+art[n.design]+'</svg>';c.append(v);return c}
 function all(){return [...data.mine,...seed]}
 function filtered(){const q=state.query.trim().toLowerCase();if(state.view==='nearby')return [];return all().filter(n=>(state.view!=='profile'||(state.profile==='mine'?n.id.startsWith('local-'):data[state.profile].includes(n.id)))&&(state.view!=='following'||data.following.includes(n.author))&&(!q||[n.title,n.kicker,n.body,n.category,n.author].join(' ').toLowerCase().includes(q)))}
-function heartButton(n){const b=btn('heart');b.innerHTML=icons.heart;const count=el('span');b.append(count);function sync(){const active=data.liked.includes(n.id);b.setAttribute('aria-label',active?'取消赞':'点赞');b.setAttribute('aria-pressed',active);count.textContent=n.likes+Number(active)}sync();b.onclick=()=>{toggle('liked',n.id);sync()};return b}
+function heartButton(n){const b=btn('heart');b.innerHTML=icons.heart;const count=el('span');b.append(count);function sync(){const active=data.liked.includes(n.id);b.setAttribute('aria-label',(active?'取消点赞':'点赞')+'，'+(n.likes+Number(active))+' 人点赞');b.setAttribute('aria-pressed',active);count.textContent=n.likes+Number(active)}sync();b.onclick=()=>{toggle('liked',n.id);sync()};b.like=()=>{if(!data.liked.includes(n.id)){data.liked.push(n.id);persist();sync()}};return b}
 function card(n){const a=el('article','card');const b=btn('open');b.setAttribute('aria-label','阅读：'+n.title);b.append(cover(n));const d=el('div','details');d.append(el('strong','',n.title));b.append(d);b.dataset.note=n.id;b.onclick=()=>jumpToNote(n.id);const foot=el('div','meta');const person=el('div','person');person.append(el('span','avatar',n.author.slice(0,1)),el('span','',n.author));foot.append(person,heartButton(n));a.append(b,foot);return a}
 
 
@@ -102,7 +123,7 @@ function slide(n,i,total){
  copy.append(authorline,el('h2','',n.title),el('p','slide-body',n.body));
  content.append(copy);a.append(content);
  const section=el('section','note-comments');section.id='comments-'+n.id;section.setAttribute('aria-label','当前笔记评论');
- const head=el('div','comments-head'),heading=el('strong');head.append(heading);
+ const head=el('div','comments-head'),heading=el('strong'),like=heartButton(n);like.classList.add('note-heart');head.append(heading,like);installDoubleLike(c,copy,like);
  const list=el('div','comments-list');list.setAttribute('aria-live','polite');
  const form=el('form','inline-comment-form'),input=el('input'),send=el('button','','发送');input.type='text';input.placeholder='说点什么…';input.maxLength=300;input.required=true;input.setAttribute('aria-label','写评论');send.type='submit';send.disabled=true;form.append(input,send);
 
@@ -131,15 +152,15 @@ function slide(n,i,total){
  more.onclick=()=>adjustComments(()=>{visibleLimit+=batch});
  collapse.onclick=()=>adjustComments(()=>{visibleLimit=batch});
  syncComments();
- function revealInput(){const feed=$('feed'),r=input.getBoundingClientRect(),fr=feed.getBoundingClientRect(),nav=document.querySelector('.bottom').getBoundingClientRect(),bottom=Math.min(fr.bottom,nav.top-10);if(r.bottom>bottom)feed.scrollTop+=r.bottom-bottom;if(r.top<fr.top+8)feed.scrollTop-=fr.top+8-r.top}
- input.onfocus=()=>{$('feed').classList.add('is-editing');requestAnimationFrame(revealInput)};
- input.onblur=()=>{$('feed').classList.remove('is-editing')};
+ function revealInput(){const feed=$('feed'),r=input.getBoundingClientRect(),fr=feed.getBoundingClientRect(),nav=document.querySelector('.bottom').getBoundingClientRect(),bottom=document.body.classList.contains('nav-hidden')?fr.bottom-12:Math.min(fr.bottom,nav.top-10);if(r.bottom>bottom)feed.scrollTop+=r.bottom-bottom;if(r.top<fr.top+8)feed.scrollTop-=fr.top+8-r.top}
+ input.onfocus=()=>{$('feed').classList.add('is-editing');document.body.classList.add('comment-editing');setNavHidden(true);requestAnimationFrame(revealInput)};
+ input.onblur=()=>{$('feed').classList.remove('is-editing');document.body.classList.remove('comment-editing');setNavHidden(false)};
  input.oninput=()=>{send.disabled=!input.value.trim()};
  form.onsubmit=e=>{e.preventDefault();const t=input.value.trim();if(!t)return;if(!Array.isArray(data.comments[n.id]))data.comments[n.id]=[];data.comments[n.id].push(t);const ok=persist();input.value='';send.disabled=true;syncComments();revealInput();input.blur();if(!ok)notice('浏览器存储不可用，本次评论仅临时保留')};
  return a
 }
 function jumpToNote(id){navigate('feed');const target=[...$('feed').children].find(n=>n.dataset.note===id);if(target)$('feed').scrollTop=target.offsetTop}
-function render(){$('feed').classList.remove('is-editing','is-adjusting');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.querySelector('.site').classList.toggle('immersive',immersive);feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+function render(){document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.querySelector('.site').classList.toggle('immersive',immersive);feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
@@ -147,6 +168,48 @@ for(const b of document.querySelectorAll('[data-profile]'))b.setAttribute('aria-
 const list=filtered();$('viewTitle').textContent='大蓝本儿 · '+({feed:'发现',search:'搜索',following:'关注',nearby:'附近',profile:'我'})[state.view];$('count').textContent=list.length+' 条笔记';feed.replaceChildren(...list.map((n,i)=>immersive?slide(n,i,list.length):card(n)));if(immersive){feed.scrollTop=oldView===state.view?oldTop:0;}$('empty').hidden=!!list.length;$('empty').textContent=({following:'还没有关注的人。关注感兴趣的作者后，就能在这里看到他们的笔记。',nearby:'这个原型不收集地理位置，也没有附近的笔记。',profile:state.profile==='saved'?'还没有收藏。':state.profile==='liked'?'还没有赞过的笔记。':'还没有在本机写过笔记。',search:'没找到这类笔记，换个词试试。'})[state.view]||'暂时没有笔记。';
 }
 
+
+function installDoubleLike(coverNode,copy,like){
+ let feedbackTimer=0;
+ function react(){like.like();const old=coverNode.querySelector('.like-feedback');if(old)old.remove();const mark=el('span','like-feedback');mark.setAttribute('aria-hidden','true');mark.innerHTML=icons.heart;coverNode.append(mark);clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>mark.remove(),560)}
+ for(const surface of [coverNode,copy]){
+  let down=null,previous=null;
+  function interactive(e){return !!e.target.closest('button,input,textarea,a,select,label')}
+  surface.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary||interactive(e)){down=null;previous=null;return}down={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}});
+  surface.addEventListener('pointermove',e=>{if(down&&down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){down=null;previous=null}});
+  surface.addEventListener('pointercancel',()=>{down=null;previous=null});
+  surface.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!down||down.id!==e.pointerId||interactive(e)){down=null;return}const t=performance.now(),x=e.clientX,y=e.clientY,valid=t-down.t<260&&Math.hypot(x-down.x,y-down.y)<12;down=null;if(!valid){previous=null;return}if(previous&&t-previous.t<320&&Math.hypot(x-previous.x,y-previous.y)<35){previous=null;react()}else previous={t,x,y}});
+  surface.addEventListener('dblclick',e=>{if(interactive(e)||e.sourceCapabilities?.firesTouchEvents)return;const selection=window.getSelection();if(surface===copy&&selection&&!selection.isCollapsed)return;react()});
+ }
+}
+let navResizeToken=0;
+function setNavHidden(hidden,preserve=true){
+ const body=document.body,feed=$('feed'),nav=document.querySelector('.bottom'),handle=$('navReveal');
+ if(hidden&&!feed.classList.contains('immersive-feed'))return;
+ if(body.classList.contains('nav-hidden')===hidden)return;
+ const active=preserve&&feed.classList.contains('immersive-feed');
+ const top=feed.scrollTop;
+ const note=active?[...feed.querySelectorAll('.slide')].find(n=>n.offsetTop+n.offsetHeight>top+1):null;
+ const relative=note?top-note.offsetTop:0;
+ const token=++navResizeToken;
+ if(active)feed.classList.add('is-resizing');
+ body.classList.toggle('nav-hidden',hidden);
+ nav.inert=hidden;nav.setAttribute('aria-hidden',String(hidden));
+ if(note){void feed.clientHeight;feed.scrollTop=note.offsetTop+Math.max(0,Math.min(relative,note.offsetHeight-1))}
+ requestAnimationFrame(()=>{requestAnimationFrame(()=>{if(token===navResizeToken)feed.classList.remove('is-resizing')})});
+}
+function installReadingNav(){
+ const feed=$('feed');
+ let touch=null,wheelAmount=0,wheelTime=0,wheelDirection=0;
+ function allowed(){return feed.classList.contains('immersive-feed')&&!feed.classList.contains('is-editing')&&!document.body.classList.contains('comment-editing')&&!$('compose').open}
+ function direction(delta){if(!allowed()||Math.abs(delta)<1)return;if(delta>0){if(feed.scrollTop+feed.clientHeight<feed.scrollHeight-8)setNavHidden(true)}else setNavHidden(false)}
+ feed.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,button,select')){touch=null;return}const p=e.touches[0];touch={x:p.clientX,y:p.clientY,done:false}},{passive:true});
+ feed.addEventListener('touchmove',e=>{if(!touch||touch.done||e.touches.length!==1)return;const p=e.touches[0],dy=touch.y-p.clientY,dx=touch.x-p.clientX;if(Math.abs(dy)>28&&Math.abs(dy)>Math.abs(dx)*1.3){touch.done=true;direction(dy)}},{passive:true});
+ feed.addEventListener('touchend',()=>{touch=null},{passive:true});feed.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+ feed.addEventListener('wheel',e=>{const now=performance.now(),sign=Math.sign(e.deltaY);if(now-wheelTime>180||sign!==wheelDirection)wheelAmount=0;wheelTime=now;wheelDirection=sign;wheelAmount+=e.deltaY;if(Math.abs(wheelAmount)>32){direction(wheelAmount);wheelAmount=0}},{passive:true});
+ $('navReveal').onclick=()=>setNavHidden(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&allowed())setNavHidden(false);if(!allowed()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;if(['ArrowDown','PageDown'].includes(e.key))direction(1);if(['ArrowUp','PageUp'].includes(e.key))direction(-1)});
+}
 function installGlassNav(){
  const nav=document.querySelector('.bottom'),buttons=[...nav.querySelectorAll('button[data-nav]')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -180,7 +243,7 @@ function installGlassNav(){
  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(nav);else window.addEventListener('resize',resize);
  resize();
 }
-function navigate(view){if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile')state.profile='mine';render();$('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
+function navigate(view){setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile')state.profile='mine';render();$('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
 for(const cat of categories)if(cat!=='全部'){const o=el('option','',cat);o.value=cat;$('form').elements.category.add(o)}
 for(const n of document.querySelectorAll('[data-icon]'))n.innerHTML=icons[n.dataset.icon]||'';
 for(const n of document.querySelectorAll('[data-nav]'))n.addEventListener('click',()=>navigate(n.dataset.nav));
@@ -190,7 +253,7 @@ $('searchBack').onclick=()=>navigate('feed');$('searchClear').onclick=()=>{state
 $('closeCompose').onclick=()=>$('compose').close();
 $('compose').addEventListener('close',()=>{document.querySelector('.bottom').dataset.selected=state.view==='profile'?'profile':'feed'});
 $('form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim(),body=String(f.get('body')).trim(),category=String(f.get('category'));if(!title||!body){notice('请填写标题和正文');return}const id='local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);data.mine.unshift({id,title,body,category,kicker:title.slice(0,14),author:'我',likes:0,palette:'cobalt',design:1,ratio:1.23});const ok=persist();e.currentTarget.reset();$('compose').close();navigate('feed');notice(ok?'笔记已保存到本机':'浏览器禁用了存储，刷新后不会保留')});
-installGlassNav();
+installGlassNav();installReadingNav();
 if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{const input=document.activeElement;if(input?.closest('.inline-comment-form')){const feed=$('feed'),bottom=window.visualViewport.offsetTop+window.visualViewport.height-12,delta=input.getBoundingClientRect().bottom-bottom;if(delta>0)feed.scrollTop+=delta}})}
 document.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)||$('compose').open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;const f=$('feed');if(!f.classList.contains('immersive-feed'))return;e.preventDefault();const dir=['ArrowDown','PageDown'].includes(e.key)?1:-1;const notes=[...f.querySelectorAll('.slide')],top=f.scrollTop;let idx=notes.findIndex(n=>n.offsetTop+n.offsetHeight>top+2);if(idx<0)return;const current=notes[idx],next=dir>0&&top+f.clientHeight<current.offsetTop+current.offsetHeight-4?Math.min(top+f.clientHeight,current.offsetTop+current.offsetHeight-f.clientHeight):dir<0&&top>current.offsetTop+4?Math.max(current.offsetTop,top-f.clientHeight):notes[Math.max(0,Math.min(notes.length-1,idx+dir))].offsetTop;f.scrollTo({top:next,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 render();if(location.hash.startsWith('#note-')){const n=all().find(x=>x.id===location.hash.slice(6));if(n)jumpToNote(n.id)}
