@@ -67,67 +67,8 @@ body.nav-hidden:not(.comment-editing) .nav-reveal{display:grid}
 .like-feedback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;color:#ff5278;filter:drop-shadow(0 2px 9px #1113);animation:like-pop .55s ease both}.like-feedback .ico{width:76px;height:76px;fill:currentColor;stroke:#fff;stroke-width:.8}
 @keyframes like-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}65%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-63%) scale(.95)}}
 @media(prefers-reduced-motion:reduce){.like-feedback{animation:none;opacity:1}.bottom{transition:none}}
-
-/* Minimal, content-first home: TikTok-inspired monochrome chrome, original note content. */
-body[data-screen="reading"]{--ink:#f5f5f5;--muted:#949494;--line:#292929;--paper:#000;--blue:#e5e5e5;--head:calc(49px + env(safe-area-inset-top,0px));--nav-space:calc(54px + env(safe-area-inset-bottom,0px));background:#000;color:var(--ink)}
-body[data-screen="reading"] .top{background:#000;border:0}
-body[data-screen="reading"] .mobilebar{height:49px;grid-template-columns:48px minmax(0,1fr) 48px;padding:0 8px}
-body[data-screen="reading"] .mobilebar .brand{visibility:hidden;pointer-events:none}
-body[data-screen="reading"] .topchoices{grid-column:2;gap:26px}
-body[data-screen="reading"] .topchoices button{font-size:16px;font-weight:650;color:#929292;padding:0 2px}
-body[data-screen="reading"] .topchoices button[aria-pressed=true]{color:#fff;font-weight:750}
-body[data-screen="reading"] .topchoices button[aria-pressed=true]::after{background:#fff;width:22px;left:calc(50% - 11px);height:2px;bottom:5px}
-body[data-screen="reading"] .mobilebar>.iconbtn{grid-column:3;color:#f7f7f7;justify-self:end}
-body[data-screen="reading"] .mobilebar>.iconbtn .ico{width:25px;height:25px;stroke-width:2}
-body[data-screen="reading"] .site.immersive{background:#000;box-shadow:none}
-body[data-screen="reading"] .slide{background:#000;border-bottom:1px solid #252525}
-body[data-screen="reading"] .slide>.cover{padding:24px 22px;min-height:clamp(180px,32dvh,370px);justify-content:center;gap:14px}
-body[data-screen="reading"] .slide>.cover:before{display:none}
-body[data-screen="reading"] .slide .cover-title{font-size:clamp(30px,8.5vw,53px);line-height:1.15;letter-spacing:-.035em;font-weight:800;margin:0;max-width:100%}
-body[data-screen="reading"] .slide .cover .tag{font-size:12px;letter-spacing:.03em;font-weight:550;opacity:.78}
-body[data-screen="reading"] .slide .cover-note,body[data-screen="reading"] .slide-index{display:none}
-body[data-screen="reading"] .slide .art{opacity:.13}
-body[data-screen="reading"] .note-content{padding:17px 18px 14px}
-body[data-screen="reading"] .authorline{justify-content:flex-start;gap:10px}
-body[data-screen="reading"] .authorline .person{gap:8px;color:#fff;font-size:14px;font-weight:650}
-body[data-screen="reading"] .avatar{width:29px;height:29px;background:#252525;color:#e7e7e7}
-body[data-screen="reading"] .follow{margin-left:2px;border:0;padding:4px 5px;color:#eee;font-size:12px;font-weight:600;background:none}
-body[data-screen="reading"] .follow[aria-pressed=true]{color:#828282}
-body[data-screen="reading"] .slide h2{color:#fff;margin:10px 0 6px;font-size:19px;font-weight:720;line-height:1.4}
-body[data-screen="reading"] .slide-body{color:#dedede;font-size:15px;line-height:1.7}
-body[data-screen="reading"] .note-comments{background:#000;padding:2px 18px 10px;border-top:1px solid #242424}
-body[data-screen="reading"] .comments-head{margin-bottom:3px;min-height:40px}
-body[data-screen="reading"] .comments-head strong{font-size:13px;color:#aeaeae;font-weight:600}
-body[data-screen="reading"] .comments-head .note-heart{color:#c6c6c6;font-size:13px;min-height:40px}
-body[data-screen="reading"] .comments-head .note-heart[aria-pressed=true]{color:#ff486a}
-body[data-screen="reading"] .comment-row{border-bottom:1px solid #1c1c1c;padding:7px 0}
-body[data-screen="reading"] .comment-row strong{color:#a0a0a0;font-weight:500}
-body[data-screen="reading"] .comment-row p{color:#e1e1e1}
-body[data-screen="reading"] .empty-comment{color:#777;margin:0 0 8px}
-body[data-screen="reading"] .comment-more button{color:#ccc;min-height:34px}
-body[data-screen="reading"] .comment-more .collapse-comments{color:#929292}
-body[data-screen="reading"] .inline-comment-form{margin-top:6px;gap:10px}
-body[data-screen="reading"] .inline-comment-form input{background:#181818;color:#fff;border:0;border-radius:20px;padding:9px 13px;font-size:16px}
-body[data-screen="reading"] .inline-comment-form input::placeholder{color:#868686}
-body[data-screen="reading"] .inline-comment-form button{color:#eee;font-weight:650;padding:8px 2px 8px 8px}
-body[data-screen="reading"] .empty{color:#a7a7a7}
-body[data-screen="reading"] .bottom{width:min(100%,600px);height:calc(54px + env(safe-area-inset-bottom,0px));bottom:0;padding:4px 5px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid #202020;border-radius:0;background:#000;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:0}
-body[data-screen="reading"] .bottom:before,body[data-screen="reading"] .bottom:after{display:none}
-body[data-screen="reading"] .bottom button,body[data-screen="reading"] .bottom .add{height:46px;color:#929292;font-size:10px;gap:2px;font-weight:600}
-body[data-screen="reading"] .bottom button[aria-pressed=true],body[data-screen="reading"] .bottom button.is-preview{color:#fff}
-body[data-screen="reading"] .bottom.is-dragging button[aria-pressed=true]:not(.is-preview){color:#929292}
-body[data-screen="reading"] .bottom .mainhome[aria-pressed=true] svg path:last-child{stroke:#000}
-body[data-screen="reading"] .bottom .add .ico{width:29px;height:29px;padding:5px;background:#fff;color:#000;border-radius:6px;box-sizing:content-box;stroke-width:2.1}
-body[data-screen="reading"] .glass-lens{opacity:0;top:4px;bottom:calc(4px + env(safe-area-inset-bottom,0px));border-radius:8px;box-shadow:none;border:0;background:#222;backdrop-filter:none;-webkit-backdrop-filter:none}
-body[data-screen="reading"] .glass-lens:before,body[data-screen="reading"] .glass-lens:after{display:none}
-body[data-screen="reading"] .bottom.is-dragging .glass-lens{opacity:1;background:#1c1c1c;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-body[data-screen="reading"] .nav-reveal::after{background:#777}
-body[data-screen="reading"] .nav-reveal{height:22px}
-body[data-screen="reading"] .toast{background:#292929}
-body[data-screen="reading"] .compose{--ink:#202124;--muted:#777b84;--line:#eeeff2;--blue:#2455d6;color:var(--ink);background:#fff}
-@media(max-height:680px){body[data-screen="reading"]{--nav-space:calc(50px + env(safe-area-inset-bottom,0px))}body[data-screen="reading"] .bottom{height:calc(50px + env(safe-area-inset-bottom,0px))}body[data-screen="reading"] .bottom button,body[data-screen="reading"] .bottom .add{height:42px}body[data-screen="reading"] .slide>.cover{min-height:145px;padding:18px 20px}body[data-screen="reading"] .slide .cover-title{font-size:clamp(26px,7.5vw,43px)}body[data-screen="reading"] .note-content{padding-top:12px;padding-bottom:11px}}
 </style></head><body>
-<header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">推荐</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
+<header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><div id="profile" class="profile" hidden><strong>我的主页</strong><p>原型 · 笔记、关注与收藏仅保存在当前浏览器。</p></div><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true">笔记</button><button data-profile="saved" type="button" aria-pressed="false">收藏</button><button data-profile="liked" type="button" aria-pressed="false">赞过</button></nav><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
 <nav class="bottom" aria-label="主导航"><span class="glass-lens" aria-hidden="true"></span><button class="mainhome" type="button" data-nav="feed" aria-pressed="true"><span data-icon="home" aria-hidden="true"></span><span>首页</span></button><button type="button" class="add" data-nav="write" aria-label="发布笔记"><span data-icon="plus" aria-hidden="true"></span></button><button type="button" data-nav="profile" aria-pressed="false"><span data-icon="user" aria-hidden="true"></span><span>我</span></button></nav>
 <button type="button" id="navReveal" class="nav-reveal" aria-label="显示底部导航"></button>
@@ -175,7 +116,7 @@ function card(n){const a=el('article','card');const b=btn('open');b.setAttribute
 
 function slide(n,i,total){
  const a=el('article','slide');a.dataset.note=n.id;a.setAttribute('aria-label',n.title);
- const c=cover(n);a.append(c);
+ const c=cover(n);c.append(el('span','slide-index',(i+1)+' / '+total));a.append(c);
  const content=el('div','note-content'),copy=el('div','slide-copy'),authorline=el('div','authorline'),person=el('div','person');
  person.append(el('span','avatar',n.author.slice(0,1)),el('span','',n.author));authorline.append(person);
  if(n.author!=='我'){const f=btn('follow');function sync(){const active=data.following.includes(n.author);f.textContent=active?'已关注':'关注';f.setAttribute('aria-pressed',active)}sync();f.onclick=()=>{toggle('following',n.author);sync();if(state.view==='following')render()};authorline.append(f)}
@@ -219,12 +160,12 @@ function slide(n,i,total){
  return a
 }
 function jumpToNote(id){navigate('feed');const target=[...$('feed').children].find(n=>n.dataset.note===id);if(target)$('feed').scrollTop=target.offsetTop}
-function render(){document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.screen=immersive?'reading':state.view;document.querySelector('meta[name="theme-color"]').setAttribute('content',immersive?'#000000':'#ffffff');document.querySelector('.site').classList.toggle('immersive',immersive);feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+function render(){document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.querySelector('.site').classList.toggle('immersive',immersive);feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
 for(const b of document.querySelectorAll('[data-profile]'))b.setAttribute('aria-pressed',b.dataset.profile===state.profile);
-const list=filtered();$('viewTitle').textContent='大蓝本儿 · '+({feed:'推荐',search:'搜索',following:'关注',nearby:'附近',profile:'我'})[state.view];$('count').textContent=list.length+' 条笔记';feed.replaceChildren(...list.map((n,i)=>immersive?slide(n,i,list.length):card(n)));if(immersive){feed.scrollTop=oldView===state.view?oldTop:0;}$('empty').hidden=!!list.length;$('empty').textContent=({following:'还没有关注的人。关注感兴趣的作者后，就能在这里看到他们的笔记。',nearby:'这个原型不收集地理位置，也没有附近的笔记。',profile:state.profile==='saved'?'还没有收藏。':state.profile==='liked'?'还没有赞过的笔记。':'还没有在本机写过笔记。',search:'没找到这类笔记，换个词试试。'})[state.view]||'暂时没有笔记。';
+const list=filtered();$('viewTitle').textContent='大蓝本儿 · '+({feed:'发现',search:'搜索',following:'关注',nearby:'附近',profile:'我'})[state.view];$('count').textContent=list.length+' 条笔记';feed.replaceChildren(...list.map((n,i)=>immersive?slide(n,i,list.length):card(n)));if(immersive){feed.scrollTop=oldView===state.view?oldTop:0;}$('empty').hidden=!!list.length;$('empty').textContent=({following:'还没有关注的人。关注感兴趣的作者后，就能在这里看到他们的笔记。',nearby:'这个原型不收集地理位置，也没有附近的笔记。',profile:state.profile==='saved'?'还没有收藏。':state.profile==='liked'?'还没有赞过的笔记。':'还没有在本机写过笔记。',search:'没找到这类笔记，换个词试试。'})[state.view]||'暂时没有笔记。';
 }
 
 
