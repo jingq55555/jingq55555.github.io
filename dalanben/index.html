@@ -13,6 +13,40 @@ dialog{border:1px solid var(--line);border-radius:20px;color:var(--ink);padding:
 #entry{border:0;max-height:91dvh}.dialog-top #readerAuthor{flex:1;padding-left:6px}.dialog-top .person .avatar{width:28px;height:28px}.follow{border:1px solid #a8bdf1;background:white;color:var(--blue);font-size:14px;font-weight:750;border-radius:24px;padding:6px 13px}.follow[aria-pressed=true]{background:#eef3ff}.detail-bottom{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);background:white;padding:7px 10px calc(7px + env(safe-area-inset-bottom));min-height:53px}.detail-bottom .quiet{display:flex;align-items:center;gap:4px;min-height:36px;padding:4px 7px;font-size:13px}.detail-bottom .quiet[aria-pressed=true]{color:var(--blue);background:#eaf0ff}.detail-bottom .ico{width:19px;height:19px}.comment-placeholder{flex:1;text-align:left;color:#647085;background:#f3f5fa;border:0;border-radius:22px;padding:7px 12px;font-size:14px}.comments{border-top:1px solid var(--line);padding-top:10px;margin-top:18px}.comments h3{font-size:16px;margin:0 0 5px}.comments p{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}.comment-form{display:flex;gap:6px;padding:9px 0}.comment-form input{flex:1;min-width:0;border:1px solid #b8c5dc;border-radius:8px;padding:6px 9px}.comment-form button{flex:none}.reader .cover{max-height:520px}.readtext{min-height:210px}
 @media(max-width:990px){.feed{column-count:3}}
 @media(max-width:700px){.mobilebar,.searchbar{height:49px;padding:0 5px}.mobilebar .brand{margin-left:8px}.mobilebar .mark{width:27px;height:27px;font-size:17px}.site{padding:4px 4px 70px}.feed{column-count:2;column-gap:4px}.card{border-radius:6px;margin-bottom:4px}.cover{border-radius:5px 5px 0 0}.cover .cover-title{font-size:clamp(20px,6vw,30px)}.bottom button{min-height:43px}.bottom .add{min-height:30px;height:30px}.detail-bottom{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.detail-bottom .quiet{padding:5px}.reader .cover{height:auto;min-height:190px;aspect-ratio:1.18;max-height:none}.reader .cover .cover-title{font-size:40px}dialog#entry{margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:100dvh;border-radius:0}.readtext{padding:14px 13px}.dialog-top{padding:4px 9px 4px 2px}.readtext h2{font-size:20px}}
+
+/* liquid-glass-publish: visual treatment only; the compose action is unchanged. */
+.bottom .add{
+  position:relative;isolation:isolate;width:48px;height:44px;min-height:44px;
+  border-radius:999px;padding:0;background:transparent;color:#153c98;
+  -webkit-tap-highlight-color:transparent;
+}
+.bottom .add::before,.bottom .add::after{
+  content:"";position:absolute;pointer-events:none;border-radius:inherit;
+  transition:transform 220ms cubic-bezier(.2,.8,.28,1.25),filter 180ms ease;
+}
+.bottom .add::before{
+  inset:5px 1px;z-index:-1;
+  background:
+    radial-gradient(ellipse at 19% 0%,#ffffffd9 0%,#ffffff00 56%),
+    radial-gradient(ellipse at 79% 99%,#8eaaff85 0%,#8eaaff00 69%),
+    linear-gradient(145deg,#ecf5ffc4,#bccdfbc2 60%,#e9f3fff0);
+  -webkit-backdrop-filter:blur(9px) saturate(155%);
+  backdrop-filter:blur(9px) saturate(155%);
+  box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #5c83d950,
+    0 0 0 .65px #688de779,0 2px 6px #2c51ab35;
+}
+.bottom .add::after{
+  inset:6px 4px 16px;z-index:-1;
+  background:linear-gradient(158deg,#ffffffed 0%,#ffffff6b 42%,#fff0 78%);
+}
+.bottom .add .ico{filter:drop-shadow(0 1px 0 #ffffffa8);transition:transform 220ms cubic-bezier(.2,.8,.28,1.25)}
+.bottom .add:active::before,.bottom .add:active::after,.bottom .add:active .ico{transform:scale(.91)}
+.bottom .add:active::before{filter:saturate(1.25)}
+@media(prefers-reduced-motion:reduce){
+  .bottom .add::before,.bottom .add::after,.bottom .add .ico{transition:none}
+  .bottom .add:active::before,.bottom .add:active::after,.bottom .add:active .ico{transform:none}
+}
+@media(forced-colors:active){.bottom .add::before{border:1px solid ButtonText}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button><button type="button" data-nav="nearby" aria-pressed="false">附近</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><div id="profile" class="profile" hidden><strong>我的主页</strong><p>原型 · 笔记、关注与收藏仅保存在当前浏览器。</p></div><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true">笔记</button><button data-profile="saved" type="button" aria-pressed="false">收藏</button><button data-profile="liked" type="button" aria-pressed="false">赞过</button></nav><div id="messageHead" class="section-title" hidden>消息</div><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
