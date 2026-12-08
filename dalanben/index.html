@@ -187,6 +187,30 @@ body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14
 @media(min-width:601px){body[data-magazine="true"]{--mag-inset:16px}body[data-magazine="true"] .note-content,body[data-magazine="true"] .note-comments{padding-left:28px;padding-right:28px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-magazine="true"] .topchoices,body[data-magazine="true"] .mobilebar>.iconbtn{background:#fffcf4ed}body[data-magazine="true"] .top[data-tone="dark"] .topchoices,body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{background:#182233ed}}
 @media(prefers-reduced-transparency:reduce){body[data-magazine="true"] .topchoices,body[data-magazine="true"] .mobilebar>.iconbtn{background:#fffcf4}body[data-magazine="true"] .top[data-tone="dark"] .topchoices,body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{background:#182233}}
+
+/* A single, integrated floating discussion panel; no comments in the feed. */
+#commentDock{position:fixed;inset:auto auto calc(var(--keyboard-gap,0px) + 9px + env(safe-area-inset-bottom,0px)) 50%;margin:0;transform:translateX(-50%);width:min(calc(100% - 20px),580px);height:min(58dvh,510px);max-height:calc(var(--comment-vh,100dvh) - 36px);padding:12px 16px 11px;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:rgba(255,253,249,.93);color:#252b32;box-shadow:inset 0 1px 1px #ffffffbb,0 9px 38px #17233924;-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);overflow:hidden}
+#commentDock[open]{display:flex;flex-direction:column;gap:0;animation:discussion-in .2s ease-out}
+#commentDock::backdrop{background:rgba(25,30,36,.12)}
+#commentDock .comment-dock-head{flex:none;min-height:49px;padding-bottom:9px;border-bottom:1px solid #26303c12}
+.comment-heading{display:flex;flex-direction:column;gap:1px;min-width:0}
+.comment-heading strong{font-size:17px;font-weight:700;color:#252b32}
+#commentDock .comment-heading span{color:#787b80;font-size:12px}
+#commentDock .comment-dock-head button{width:36px;height:36px;min-width:36px;border-radius:50%;background:#3038400a;color:#5c6269;font-size:22px}
+.comment-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:6px 0;scrollbar-width:thin}
+#commentDock .comment-row{padding:11px 0;border-bottom:1px solid #26303c0a}
+#commentDock .comment-row .avatar{width:29px;height:29px;background:#e7eae8;color:#5b6d71}
+#commentDock .comment-row strong{font-size:12px;color:#60666d}
+#commentDock .comment-row p{font-size:14px;line-height:1.65;color:#343b41}
+#commentDock .empty-comment{padding:30px 0;text-align:center;color:#8a8b90;font-size:13px}
+#commentDock .comment-more{padding:2px 0}
+#commentDock .inline-comment-form{flex:none;margin:0;padding-top:10px;border-top:1px solid #26303c12}
+#commentDock .inline-comment-form input{background:#ffffffa8;border:1px solid #29374712;min-height:43px}
+#commentDock .inline-comment-form button{padding:9px 12px}
+body.keyboard-open #commentDock{bottom:calc(var(--keyboard-gap,0px) + 5px);height:min(58dvh,510px);max-height:calc(var(--comment-vh,100dvh) - 18px)}
+@keyframes discussion-in{from{opacity:.4;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#commentDock[open]{animation:none}}
+@media(prefers-reduced-transparency:reduce){#commentDock{background:#fffdf9;backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -203,7 +227,11 @@ body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14
 <button type="button" id="commentLaunch" class="comment-launch" aria-label="评论当前笔记" aria-controls="commentDock" aria-expanded="false"><span data-icon="comment" aria-hidden="true"></span></button>
 <button type="button" id="shareLaunch" aria-label="转发当前笔记"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l8 8-8 7v-5c-5 0-8 1-10 5 0-7 3-11 10-11z"/></svg></button>
 </nav>
-<section id="commentDock" class="comment-dock" aria-label="发表评论" hidden><div class="comment-dock-head"><span id="commentTarget"></span><button id="commentCancel" type="button" aria-label="关闭评论输入框">×</button></div><form id="commentForm" class="inline-comment-form"><input id="commentInput" type="text" maxlength="300" required placeholder="说点什么…" aria-label="评论内容" autocomplete="off" enterkeyhint="send"><button id="commentSend" type="submit" disabled>发送</button></form></section>
+<dialog id="commentDock" class="comment-dock" aria-labelledby="commentTitle">
+<div class="comment-dock-head"><div class="comment-heading"><strong id="commentTitle">评论</strong><span id="commentTarget"></span></div><button id="commentCancel" type="button" aria-label="关闭评论" autofocus>×</button></div>
+<div id="commentScroll" class="comment-scroll"><div id="commentList" class="comments-list" aria-live="polite"></div><div id="commentMore" class="comment-more" hidden><button id="commentLoad" type="button">展开更多评论</button><button id="commentCollapse" class="collapse-comments" type="button" hidden>收起评论</button></div></div>
+<form id="commentForm" class="inline-comment-form"><input id="commentInput" type="text" maxlength="300" required placeholder="说点什么…" aria-label="评论内容" autocomplete="off" enterkeyhint="send"><button id="commentSend" type="submit" disabled>发送</button></form>
+</dialog>
 <dialog id="compose" class="compose" aria-labelledby="composeLabel"><div class="dialog-top"><strong id="composeLabel">写笔记</strong><button type="button" class="close" id="closeCompose" aria-label="关闭编辑器">✕</button></div><form id="form"><p class="note">这是预览。发布的笔记只保存在当前浏览器，其他人看不到。</p><label class="field">标题<input name="title" maxlength="60" required placeholder="给这条笔记起个标题"></label><label class="field">分类<select name="category"></select></label><label class="field">正文<textarea name="body" maxlength="3500" required placeholder="把你的发现、过程或来源写下来…"></textarea></label><div class="form-actions"><button class="primary" type="submit">保存到本机</button></div></form></dialog>
 <dialog id="shareCopyDialog" class="share-copy-dialog" aria-labelledby="shareCopyTitle"><h2 id="shareCopyTitle">复制分享内容</h2><textarea id="shareCopyText" readonly aria-label="分享内容"></textarea><button id="shareCopyClose" type="button">关闭</button></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -255,35 +283,7 @@ function slide(n,i,total){
  if(n.author!=='我'){const f=btn('follow');function sync(){const active=data.following.includes(n.author);f.textContent=active?'已关注':'关注';f.setAttribute('aria-pressed',active)}sync();f.onclick=()=>{toggle('following',n.author);sync();if(state.view==='following')render()};authorline.append(f)}
  copy.append(authorline,el('h2','',n.title),el('p','slide-body',n.body));
  content.append(copy);a.append(content);
- const section=el('section','note-comments');section.id='comments-'+n.id;section.setAttribute('aria-label','当前笔记评论');
- const head=el('div','comments-head'),heading=el('strong');head.append(heading);installDoubleLike(c,copy,{like:()=>{if(!data.liked.includes(n.id)){data.liked.push(n.id);persist()}syncReactionDock()}});
- const list=el('div','comments-list');list.setAttribute('aria-live','polite');
- const controls=el('div','comment-more'),more=btn('load-comments'),collapse=btn('collapse-comments','收起评论');
- controls.append(more,collapse);section.append(head,list,controls);a.append(section);
- const batch=5;let visibleLimit=batch;
- function syncComments(){
-  const values=Array.isArray(data.comments[n.id])?data.comments[n.id]:[];
-  const shown=values.slice().reverse().slice(0,visibleLimit);
-  heading.textContent=values.length+' 条评论';
-  list.replaceChildren(...(shown.length?shown.map(t=>{const row=el('div','comment-row'),info=el('div');info.append(el('strong','','我'),el('p','',t));row.append(el('span','avatar','我'),info);return row}):[el('p','empty-comment','暂无评论')]));
-  const remaining=Math.max(0,values.length-visibleLimit);
-  more.hidden=remaining===0;more.textContent='展开更多评论（剩余 '+remaining+' 条）';
-  collapse.hidden=visibleLimit<=batch||values.length<=batch;
-  controls.hidden=more.hidden&&collapse.hidden;
- }
- function adjustComments(change){
-  const feed=$('feed'),before=section.getBoundingClientRect().top;
-  feed.classList.add('is-adjusting');change();syncComments();
-  const delta=section.getBoundingClientRect().top-before;
-  if(delta)feed.scrollTop+=delta;
-  const fr=feed.getBoundingClientRect(),r=section.getBoundingClientRect();
-  if(r.bottom<fr.top+60)feed.scrollTop+=r.top-fr.top;
-  requestAnimationFrame(()=>feed.classList.remove('is-adjusting'));
- }
- more.onclick=()=>adjustComments(()=>{visibleLimit+=batch});
- collapse.onclick=()=>adjustComments(()=>{visibleLimit=batch});
- syncComments();
- a.refreshComments=()=>adjustComments(()=>{});
+ installDoubleLike(c,copy,{like:()=>{if(!data.liked.includes(n.id)){data.liked.push(n.id);persist()}syncReactionDock()}});
  return a
 }
 function jumpToNote(id){navigate('feed');const target=[...$('feed').children].find(n=>n.dataset.note===id);if(target)$('feed').scrollTop=target.offsetTop}
@@ -360,42 +360,65 @@ function installReactions(){
 function positionCommentDock(){
  const v=window.visualViewport,gap=v?Math.max(0,window.innerHeight-v.height-v.offsetTop):0;
  document.documentElement.style.setProperty('--keyboard-gap',gap+'px');
+ document.documentElement.style.setProperty('--comment-vh',(v?v.height:window.innerHeight)+'px');
  document.body.classList.toggle('keyboard-open',gap>70);
+}
+const commentBatch=5;
+function renderDiscussion(){
+ if(!commentSession)return;
+ const values=Array.isArray(data.comments[commentSession.id])?data.comments[commentSession.id]:[];
+ const visible=values.slice().reverse().slice(0,commentSession.limit);
+ $('commentTitle').textContent=values.length+' 条评论';
+ const list=$('commentList');
+ list.replaceChildren(...(visible.length?visible.map(t=>{const row=el('div','comment-row'),info=el('div');info.append(el('strong','','我'),el('p','',t));row.append(el('span','avatar','我'),info);return row}):[el('p','empty-comment','还没有评论，分享你的想法吧')]));
+ const remaining=Math.max(0,values.length-commentSession.limit);
+ $('commentLoad').hidden=remaining===0;
+ $('commentLoad').textContent='展开更多评论（剩余 '+remaining+' 条）';
+ $('commentCollapse').hidden=commentSession.limit<=commentBatch||values.length<=commentBatch;
+ $('commentMore').hidden=$('commentLoad').hidden&&$('commentCollapse').hidden;
 }
 function closeCommentDock(restoreFocus=false){
  if(!commentSession)return;
  commentSession=null;
- $('commentInput').blur();$('commentDock').hidden=true;$('commentLaunch').setAttribute('aria-expanded','false');
+ $('commentInput').blur();if($('commentDock').open)$('commentDock').close();
+ $('commentLaunch').setAttribute('aria-expanded','false');
  $('feed').classList.remove('is-editing','comment-locked');document.body.classList.remove('comment-editing','keyboard-open');
- document.documentElement.style.removeProperty('--keyboard-gap');
+ document.documentElement.style.removeProperty('--keyboard-gap');document.documentElement.style.removeProperty('--comment-vh');
  syncReactionDock();if(restoreFocus&&!$('reactionDock').hidden)$('commentLaunch').focus({preventScroll:true});
 }
 function openCommentDock(){
  if(commentSession)return;
  const note=visibleNote();if(!note)return;
  const record=all().find(n=>n.id===note.dataset.note);if(!record)return;
- commentSession={id:record.id,note};
+ commentSession={id:record.id,limit:commentBatch};
  setNavHidden(true);
  $('feed').classList.add('is-editing','comment-locked');document.body.classList.add('comment-editing');
- $('commentTarget').textContent='评论：'+record.title;$('commentInput').value='';$('commentSend').disabled=true;
- $('commentDock').hidden=false;$('commentLaunch').setAttribute('aria-expanded','true');
- positionCommentDock();$('commentInput').focus({preventScroll:true});
+ $('commentTarget').textContent=record.title;$('commentInput').value='';$('commentSend').disabled=true;
+ renderDiscussion();positionCommentDock();
+ $('commentDock').showModal();$('commentScroll').scrollTop=0;$('commentLaunch').setAttribute('aria-expanded','true');
 }
 function installCommentDock(){
+ const dialog=$('commentDock');
  $('commentLaunch').onclick=openCommentDock;
  $('commentCancel').onclick=()=>closeCommentDock(true);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeCommentDock(true)});
+ let outside=false;function isOutside(e){const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)}
+ dialog.addEventListener('pointerdown',e=>{outside=isOutside(e)});
+ dialog.addEventListener('click',e=>{if(outside&&isOutside(e))closeCommentDock(true);outside=false});
+ $('commentLoad').onclick=()=>{if(commentSession){commentSession.limit+=commentBatch;renderDiscussion()}};
+ $('commentCollapse').onclick=()=>{if(commentSession){commentSession.limit=commentBatch;renderDiscussion();$('commentScroll').scrollTop=0}};
  $('commentInput').oninput=()=>{$('commentSend').disabled=!$('commentInput').value.trim()};
  $('commentForm').onsubmit=e=>{
   e.preventDefault();if(!commentSession)return;
   const t=$('commentInput').value.trim();if(!t)return;
-  const {id,note}=commentSession;
+  const id=commentSession.id;
   if(!Array.isArray(data.comments[id]))data.comments[id]=[];
   data.comments[id].push(t);const ok=persist();
-  if(note.isConnected)note.refreshComments();
-  closeCommentDock();notice(ok?'评论已发送':'本次评论仅临时保留');
+  $('commentInput').value='';$('commentSend').disabled=true;
+  renderDiscussion();$('commentScroll').scrollTop=0;$('commentInput').blur();
+  if(!ok)$('commentTitle').textContent+=' · 仅临时保存';
  };
  if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{if(commentSession)positionCommentDock()});window.visualViewport.addEventListener('scroll',()=>{if(commentSession)positionCommentDock()})}
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&commentSession){e.preventDefault();closeCommentDock(true)}});
 }
 
 function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
