@@ -140,6 +140,53 @@ body.comment-editing .reaction-dock{display:none}
 @media(prefers-reduced-transparency:reduce){.reaction-dock{background:#f9f9fa;backdrop-filter:none;-webkit-backdrop-filter:none}.reaction-dock[data-tone="dark"]{background:#252a34}.comment-dock{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
 body[data-profile-view="true"] .profiletabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .share-copy-dialog{width:min(94%,420px);padding:18px;color:#202124}.share-copy-dialog h2{font-size:17px;margin:0 0 10px}.share-copy-dialog textarea{width:100%;height:100px;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;resize:vertical}.share-copy-dialog button{display:block;margin:12px 0 0 auto;padding:8px 14px;color:var(--blue);font-weight:650}
+
+/* C — Digital magazine. Scoped exclusively to the reading feed. */
+body[data-magazine="true"]{--mag-paper:#f3f2ed;--mag-card:#fffdf9;--mag-ink:#252b32;--mag-secondary:#62666b;--mag-inset:12px;--mag-top:calc(52px + env(safe-area-inset-top,0px));--mag-serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif;background:var(--mag-paper)}
+body[data-magazine="true"] .top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100%,600px);background:transparent;border:0;pointer-events:none;z-index:10}
+body[data-magazine="true"] .mobilebar{height:52px;grid-template-columns:48px minmax(0,1fr) 48px;padding:0 12px}
+body[data-magazine="true"] .mobilebar .brand{visibility:hidden;pointer-events:none}
+body[data-magazine="true"] .topchoices{height:38px;align-self:center;align-items:stretch;gap:0;border-radius:24px;padding:0 6px;background:rgba(255,253,249,.27);border:1px solid #ffffff60;-webkit-backdrop-filter:blur(15px) saturate(145%);backdrop-filter:blur(15px) saturate(145%);box-shadow:0 1px 5px #1723390a;pointer-events:auto}
+body[data-magazine="true"] .topchoices button{min-width:64px;font-size:14px;font-weight:550;color:#3e454e;padding:0 13px}
+body[data-magazine="true"] .topchoices button[aria-pressed=true]{font-weight:750;color:#171e28}
+body[data-magazine="true"] .topchoices button[aria-pressed=true]::after{bottom:4px;background:currentColor;height:2px;width:16px;left:calc(50% - 8px)}
+body[data-magazine="true"] .mobilebar>.iconbtn{width:39px;height:39px;justify-self:end;background:rgba(255,253,249,.27);border:1px solid #ffffff60;border-radius:50%;-webkit-backdrop-filter:blur(15px) saturate(145%);backdrop-filter:blur(15px) saturate(145%);pointer-events:auto;color:#26303c}
+body[data-magazine="true"] .top[data-tone="dark"] .topchoices,body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{background:rgba(15,22,35,.22);border-color:#ffffff45}
+body[data-magazine="true"] .top[data-tone="dark"] .topchoices button{color:#e1e6eb}
+body[data-magazine="true"] .top[data-tone="dark"] .topchoices button[aria-pressed=true],body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{color:white}
+body[data-magazine="true"] .site.immersive{height:100vh;height:100dvh;min-height:0;background:var(--mag-paper);box-shadow:none}
+body[data-magazine="true"] .immersive-feed{scroll-padding-top:0}
+body[data-magazine="true"] .site.immersive .slide{background:var(--mag-paper);border:0;min-height:100%;padding:0 var(--mag-inset) calc(75px + var(--dock-room) + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:stretch}
+body[data-magazine="true"] .slide>.cover{margin:0 calc(-1 * var(--mag-inset));padding:calc(var(--mag-top) + 16px) 26px 53px;flex:0 0 auto;min-height:clamp(320px,48dvh,475px);aspect-ratio:auto;justify-content:flex-end;gap:10px}
+body[data-magazine="true"] .slide>.cover:before{background:linear-gradient(148deg,rgba(255,255,255,.12),transparent 52%,rgba(0,0,0,.14))}
+body[data-magazine="true"] .slide .art{width:78%;height:100%;right:-14%;bottom:-11%;opacity:.19}
+body[data-magazine="true"] .slide .cover-title{font-family:var(--mag-serif);font-size:clamp(30px,9vw,55px);font-weight:750;line-height:1.25;letter-spacing:-.025em;margin:0;max-width:95%;overflow-wrap:anywhere}
+body[data-magazine="true"] .slide .cover .tag{font-size:11px;font-weight:600;letter-spacing:.16em;opacity:.85}
+body[data-magazine="true"] .slide .cover-note{font-size:10px;letter-spacing:.09em;opacity:.7}
+body[data-magazine="true"] .slide .slide-index{display:none}
+body[data-magazine="true"] .note-content{position:relative;z-index:1;margin:-25px 0 0;background:var(--mag-card);border-radius:22px 22px 7px 7px;padding:23px 20px 21px;box-shadow:0 3px 14px #2230470b;flex:none;color:var(--mag-ink)}
+body[data-magazine="true"] .authorline{justify-content:flex-start;gap:9px}
+body[data-magazine="true"] .authorline .person{font-size:13px;font-weight:600;color:#303840}
+body[data-magazine="true"] .avatar{background:#e7eae8;color:#5b6d71;font-size:11px}
+body[data-magazine="true"] .follow{margin-left:5px;padding:4px 8px;border:0;color:#687b8c;background:transparent;font-size:12px}
+body[data-magazine="true"] .follow[aria-pressed=true]{color:#898d91}
+body[data-magazine="true"] .slide h2{font-family:var(--mag-serif);font-size:21px;line-height:1.5;letter-spacing:.005em;margin:14px 0 11px;font-weight:750;color:var(--mag-ink)}
+body[data-magazine="true"] .slide-body{font-size:15px;line-height:1.95;color:#42474c;letter-spacing:.015em}
+body[data-magazine="true"] .note-comments{padding:17px 20px 12px;border:0;background:transparent;flex:none;color:var(--mag-ink)}
+body[data-magazine="true"] .comments-head{margin:0 0 7px}
+body[data-magazine="true"] .comments-head strong{font-size:13px;font-weight:650;letter-spacing:.02em}
+body[data-magazine="true"] .comment-row{border:0;padding:8px 0;gap:9px}
+body[data-magazine="true"] .comment-row strong{color:#525b62;font-size:12px}
+body[data-magazine="true"] .comment-row p{color:#4f565b;font-size:13px;line-height:1.65}
+body[data-magazine="true"] .comment-more button{color:#667b90;font-size:12px;min-height:36px}
+body[data-magazine="true"] .empty-comment{color:#888;font-size:12px}
+body[data-magazine="true"] .empty{top:30%;color:#737b82}
+body[data-magazine="true"] .reaction-dock{width:178px;height:46px;--glass-tint:rgba(255,253,249,.25)}
+body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14,22,34,.28)}
+@media(max-height:680px){body[data-magazine="true"] .slide>.cover{min-height:clamp(260px,48dvh,345px);padding-top:calc(var(--mag-top) + 8px);padding-bottom:45px}body[data-magazine="true"] .slide .cover-title{font-size:clamp(27px,8vw,43px)}body[data-magazine="true"] .note-content{padding:19px 18px}}
+@media(min-width:601px){body[data-magazine="true"]{--mag-inset:16px}body[data-magazine="true"] .note-content,body[data-magazine="true"] .note-comments{padding-left:28px;padding-right:28px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-magazine="true"] .topchoices,body[data-magazine="true"] .mobilebar>.iconbtn{background:#fffcf4ed}body[data-magazine="true"] .top[data-tone="dark"] .topchoices,body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{background:#182233ed}}
+@media(prefers-reduced-transparency:reduce){body[data-magazine="true"] .topchoices,body[data-magazine="true"] .mobilebar>.iconbtn{background:#fffcf4}body[data-magazine="true"] .top[data-tone="dark"] .topchoices,body[data-magazine="true"] .top[data-tone="dark"] .mobilebar>.iconbtn{background:#182233}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -266,25 +313,21 @@ function visibleNote(){
 function currentRecord(){const note=visibleNote();return note?all().find(n=>n.id===note.dataset.note):null}
 function updateGlassTone(dock){
  const r=dock.getBoundingClientRect();if(!r.width||!r.height)return;
- const y=r.top+r.height/2;
- let dark=0;
+ const y=r.top+r.height/2;let dark=0;
  for(const fraction of [.18,.5,.82]){
-  const x=r.left+r.width*fraction;
-  const layers=document.elementsFromPoint(x,y);
+  const x=r.left+r.width*fraction, layers=document.elementsFromPoint(x,y);
   const content=layers.find(node=>!dock.contains(node)&&node.closest('.immersive-feed'));
-  const cover=content?.closest('.cover');
-  if(!cover)continue;
-  const rgb=getComputedStyle(cover).backgroundColor.match(/[\d.]+/g);
-  if(!rgb||rgb.length<3)continue;
+  const cover=content?.closest('.cover');if(!cover)continue;
+  const rgb=getComputedStyle(cover).backgroundColor.match(/[\d.]+/g);if(!rgb||rgb.length<3)continue;
   const linear=rgb.slice(0,3).map(v=>{const c=Number(v)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});
-  const light=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
-  if(light<.28)dark++;
+  if(.2126*linear[0]+.7152*linear[1]+.0722*linear[2]<.28)dark++;
  }
  dock.dataset.tone=dark>=2?'dark':'light';
 }
 function syncReactionDock(){
  const dock=$('reactionDock'),record=currentRecord();
  dock.hidden=!record;
+ const top=document.querySelector('.top');if(document.body.dataset.magazine==='true')updateGlassTone(top);else delete top.dataset.tone;
  if(!record)return;
  updateGlassTone(dock);
  const active=data.liked.includes(record.id),count=Number(record.likes||0)+Number(active),button=$('likeLaunch');
@@ -355,7 +398,7 @@ function installCommentDock(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&commentSession){e.preventDefault();closeCommentDock(true)}});
 }
 
-function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.profileView=String(profile);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
