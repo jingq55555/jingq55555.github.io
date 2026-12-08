@@ -123,15 +123,21 @@ body.keyboard-open .comment-dock{padding-bottom:9px}
 .comment-dock .inline-comment-form{margin:4px 0 0}
 .immersive-feed.comment-locked{overflow:hidden;scroll-snap-type:none}
 
-/* Compact independent controls, centered on the existing reading affordance. */
-.reaction-dock{position:fixed;z-index:22;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-space) + 4px);display:grid;grid-template-columns:repeat(3, minmax(0,1fr));align-items:center;gap:11px;width:196px}
-.reaction-dock button,.reaction-dock .comment-launch{position:relative;left:auto;bottom:auto;transform:none;width:100%;height:40px;min-width:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 5px;background:rgba(255,255,255,.96);color:#48505e;border:1px solid #e7e9ed;box-shadow:0 2px 9px #18233610;font-size:11px;font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
-.reaction-dock button .ico{width:21px;height:21px;stroke-width:1.8;flex:none}
-.reaction-dock button[aria-pressed=true]{color:#e84269}.reaction-dock button[aria-pressed=true] svg{fill:currentColor}
-.reaction-dock button:active{transform:scale(.94)}
-body.nav-hidden .reaction-dock{bottom:calc(21px + env(safe-area-inset-bottom,0px))}
+/* One clear glass material, with the content still visible beneath it. */
+.reaction-dock{--glass-ink:#23262c;--glass-tint:rgba(255,255,255,.18);--glass-edge:rgba(255,255,255,.68);--glass-shade:rgba(27,39,58,.13);position:fixed;z-index:22;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-space) + 3px);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:0;width:174px;height:44px;padding:2px 4px;isolation:isolate;border-radius:999px;color:var(--glass-ink);background:var(--glass-tint);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(42,58,80,.10),0 2px 7px var(--glass-shade);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);transition:bottom .23s ease,color .18s ease,background .18s ease}
+.reaction-dock::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(165deg,rgba(255,255,255,.25),transparent 38%,transparent 74%,rgba(255,255,255,.10));box-shadow:inset 1px 0 1px rgba(255,255,255,.28),inset -1px 0 1px rgba(255,255,255,.28)}
+.reaction-dock[data-tone="dark"]{--glass-ink:#fff;--glass-tint:rgba(10,15,25,.24);--glass-edge:rgba(255,255,255,.35);--glass-shade:rgba(0,0,0,.20)}
+.reaction-dock button,.reaction-dock .comment-launch{position:relative;left:auto;bottom:auto;transform:none;width:100%;height:40px;min-width:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 3px;background:transparent;color:inherit;border:0;box-shadow:none;font-size:11px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .14s ease,background .14s ease}
+.reaction-dock button .ico{width:21px;height:21px;stroke-width:1.75;flex:none}
+.reaction-dock button[aria-pressed=true]{color:#e84269}.reaction-dock[data-tone="dark"] button[aria-pressed=true]{color:#ff7897}.reaction-dock button[aria-pressed=true] svg{fill:currentColor}
+.reaction-dock button:active{transform:scale(.93);background:rgba(135,145,160,.15)}
+body.nav-hidden .reaction-dock{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 body.nav-hidden .reaction-dock .comment-launch{bottom:auto}
 body.comment-editing .reaction-dock{display:none}
+/* Avoid a second heavy material in the keyboard controls. */
+.comment-dock{background:rgba(250,250,252,.86);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);border-top-color:rgba(255,255,255,.8);box-shadow:0 -2px 12px rgba(23,32,45,.08)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.reaction-dock{background:rgba(250,250,252,.92)}.reaction-dock[data-tone="dark"]{background:rgba(31,37,48,.92)}.comment-dock{background:#fff}}
+@media(prefers-reduced-transparency:reduce){.reaction-dock{background:#f9f9fa;backdrop-filter:none;-webkit-backdrop-filter:none}.reaction-dock[data-tone="dark"]{background:#252a34}.comment-dock{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
 body[data-profile-view="true"] .profiletabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .share-copy-dialog{width:min(94%,420px);padding:18px;color:#202124}.share-copy-dialog h2{font-size:17px;margin:0 0 10px}.share-copy-dialog textarea{width:100%;height:100px;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;resize:vertical}.share-copy-dialog button{display:block;margin:12px 0 0 auto;padding:8px 14px;color:var(--blue);font-weight:650}
 </style></head><body>
@@ -258,10 +264,29 @@ function visibleNote(){
 }
 
 function currentRecord(){const note=visibleNote();return note?all().find(n=>n.id===note.dataset.note):null}
+function updateGlassTone(dock){
+ const r=dock.getBoundingClientRect();if(!r.width||!r.height)return;
+ const y=r.top+r.height/2;
+ let dark=0;
+ for(const fraction of [.18,.5,.82]){
+  const x=r.left+r.width*fraction;
+  const layers=document.elementsFromPoint(x,y);
+  const content=layers.find(node=>!dock.contains(node)&&node.closest('.immersive-feed'));
+  const cover=content?.closest('.cover');
+  if(!cover)continue;
+  const rgb=getComputedStyle(cover).backgroundColor.match(/[\d.]+/g);
+  if(!rgb||rgb.length<3)continue;
+  const linear=rgb.slice(0,3).map(v=>{const c=Number(v)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});
+  const light=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+  if(light<.28)dark++;
+ }
+ dock.dataset.tone=dark>=2?'dark':'light';
+}
 function syncReactionDock(){
  const dock=$('reactionDock'),record=currentRecord();
  dock.hidden=!record;
  if(!record)return;
+ updateGlassTone(dock);
  const active=data.liked.includes(record.id),count=Number(record.likes||0)+Number(active),button=$('likeLaunch');
  button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'取消点赞':'点赞')+'，'+count+' 人点赞');
  $('likeTotal').textContent=count>9999?(count/10000).toFixed(1)+'万':String(count);
@@ -283,7 +308,7 @@ async function shareCurrent(){
 }
 function installReactions(){
  let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;syncReactionDock()})};
- $('feed').addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+ $('feed').addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);$('reactionDock').addEventListener('transitionend',e=>{if(e.propertyName==='bottom')schedule()});
  $('likeLaunch').onclick=()=>{const n=currentRecord();if(n){toggle('liked',n.id);syncReactionDock()}};
  $('shareLaunch').onclick=shareCurrent;
  $('shareCopyClose').onclick=()=>$('shareCopyDialog').close();
