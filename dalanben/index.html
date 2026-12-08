@@ -14,39 +14,62 @@ dialog{border:1px solid var(--line);border-radius:20px;color:var(--ink);padding:
 @media(max-width:990px){.feed{column-count:3}}
 @media(max-width:700px){.mobilebar,.searchbar{height:49px;padding:0 5px}.mobilebar .brand{margin-left:8px}.mobilebar .mark{width:27px;height:27px;font-size:17px}.site{padding:4px 4px 70px}.feed{column-count:2;column-gap:4px}.card{border-radius:6px;margin-bottom:4px}.cover{border-radius:5px 5px 0 0}.cover .cover-title{font-size:clamp(20px,6vw,30px)}.bottom button{min-height:43px}.bottom .add{min-height:30px;height:30px}.detail-bottom{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.detail-bottom .quiet{padding:5px}.reader .cover{height:auto;min-height:190px;aspect-ratio:1.18;max-height:none}.reader .cover .cover-title{font-size:40px}dialog#entry{margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:100dvh;border-radius:0}.readtext{padding:14px 13px}.dialog-top{padding:4px 9px 4px 2px}.readtext h2{font-size:20px}}
 
-/* liquid-glass-publish: visual treatment only; the compose action is unchanged. */
-.bottom .add{
-  position:relative;isolation:isolate;width:48px;height:44px;min-height:44px;
-  border-radius:999px;padding:0;background:transparent;color:#153c98;
+/* glass-bottom-nav: one floating glass surface, four individually pressed glass entries. */
+.bottom{
+  bottom:calc(9px + env(safe-area-inset-bottom,0px));
+  width:min(calc(100% - 24px),440px);grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  padding:5px;border:1px solid rgba(255,255,255,.8);border-radius:999px;
+  isolation:isolate;
+  background:linear-gradient(165deg,rgba(255,255,255,.94),rgba(224,235,254,.92));
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #7f9bd44d,0 0 0 1px #4467a62e,
+    0 7px 24px #1029553d,0 2px 5px #10295526;
+}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .bottom{
+    background:linear-gradient(165deg,rgba(255,255,255,.66),rgba(224,235,254,.42));
+    -webkit-backdrop-filter:blur(16px) saturate(155%);
+    backdrop-filter:blur(16px) saturate(155%);
+  }
+}
+.bottom button,.bottom .add,.bottom .mainhome{
+  position:relative;isolation:isolate;grid-column:auto;justify-self:stretch;display:grid;
+  place-items:center;align-content:center;gap:0;width:100%;height:44px;min-height:44px;
+  min-width:0;margin:0;padding:0;border-radius:999px;border:0;background:transparent;
+  color:#172e50;font-size:15px;font-weight:650;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;
+  --glass-top:#ffffffab;--glass-bottom:#e1ebfc93;--glass-edge:#5575ad35;
 }
-.bottom .add::before,.bottom .add::after{
-  content:"";position:absolute;pointer-events:none;border-radius:inherit;
-  transition:transform 220ms cubic-bezier(.2,.8,.28,1.25),filter 180ms ease;
+.bottom button[aria-pressed=true],.bottom .add{
+  color:#163b7f;font-weight:800;
+  --glass-top:#f2f8ffe6;--glass-bottom:#bfd3fbaa;--glass-edge:#396ac56b;
 }
-.bottom .add::before{
-  inset:5px 1px;z-index:-1;
-  background:
-    radial-gradient(ellipse at 19% 0%,#ffffffd9 0%,#ffffff00 56%),
-    radial-gradient(ellipse at 79% 99%,#8eaaff85 0%,#8eaaff00 69%),
-    linear-gradient(145deg,#ecf5ffc4,#bccdfbc2 60%,#e9f3fff0);
-  -webkit-backdrop-filter:blur(9px) saturate(155%);
-  backdrop-filter:blur(9px) saturate(155%);
-  box-shadow:inset 0 1px 2px #fff,inset 0 -2px 3px #5c83d950,
-    0 0 0 .65px #688de779,0 2px 6px #2c51ab35;
+.bottom button::before,.bottom button::after{
+  position:absolute;content:"";pointer-events:none;z-index:-1;border-radius:inherit;
+  transition:transform 210ms cubic-bezier(.2,.76,.3,1.2),filter 170ms ease;
 }
-.bottom .add::after{
-  inset:6px 4px 16px;z-index:-1;
-  background:linear-gradient(158deg,#ffffffed 0%,#ffffff6b 42%,#fff0 78%);
+.bottom button::before{
+  inset:1px;
+  background:radial-gradient(ellipse at 84% 112%,#8aa9e54f,transparent 70%),
+    linear-gradient(165deg,var(--glass-top),var(--glass-bottom));
+  box-shadow:inset 0 1px 2px #ffffffeb,inset 0 -2px 3px #6085c133,
+    0 0 0 1px var(--glass-edge),0 1px 2px #15395e16;
 }
-.bottom .add .ico{filter:drop-shadow(0 1px 0 #ffffffa8);transition:transform 220ms cubic-bezier(.2,.8,.28,1.25)}
-.bottom .add:active::before,.bottom .add:active::after,.bottom .add:active .ico{transform:scale(.91)}
-.bottom .add:active::before{filter:saturate(1.25)}
+.bottom button::after{
+  inset:2px 5px 55%;background:linear-gradient(160deg,#ffffffb8,#fff0 82%);
+}
+.bottom button:active::before,.bottom button:active::after{transform:scale(.92);filter:saturate(1.35)}
+.bottom button:focus-visible{outline-offset:-3px}
+.bottom .add .ico{width:21px;height:21px;filter:drop-shadow(0 1px 0 #ffffffbf)}
+.site{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){
-  .bottom .add::before,.bottom .add::after,.bottom .add .ico{transition:none}
-  .bottom .add:active::before,.bottom .add:active::after,.bottom .add:active .ico{transform:none}
+  .bottom button::before,.bottom button::after{transition:none}
+  .bottom button:active::before,.bottom button:active::after{transform:none}
 }
-@media(forced-colors:active){.bottom .add::before{border:1px solid ButtonText}}
+@media(forced-colors:active){
+  .bottom,.bottom button::before{border:1px solid ButtonText}
+  .bottom button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button><button type="button" data-nav="nearby" aria-pressed="false">附近</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><div id="profile" class="profile" hidden><strong>我的主页</strong><p>原型 · 笔记、关注与收藏仅保存在当前浏览器。</p></div><nav id="profileTabs" class="profiletabs" aria-label="我的笔记分类" hidden><button data-profile="mine" type="button" aria-pressed="true">笔记</button><button data-profile="saved" type="button" aria-pressed="false">收藏</button><button data-profile="liked" type="button" aria-pressed="false">赞过</button></nav><div id="messageHead" class="section-title" hidden>消息</div><span id="count" class="sr" aria-live="polite"></span><div id="feed" class="feed"></div><div id="empty" class="empty" hidden></div></main>
