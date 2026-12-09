@@ -225,6 +225,15 @@ body[data-magazine="true"] .site.immersive .reading-track>.slide{display:block;f
 @supports(overflow:clip){body[data-magazine="true"] .immersive-feed{overflow:clip}}
 body[data-magazine="true"] .reading-track{touch-action:pan-y}
 body[data-magazine="true"] .reading-track>.slide,body[data-magazine="true"] .reading-track>.slide .slide-copy{touch-action:pan-y}
+
+/* Compact article endings and uninterrupted paper; the cover absorbs surplus height on short notes. */
+body[data-magazine="true"] .site.immersive .reading-track>.slide{display:flex;flex-direction:column;padding:0 var(--mag-inset);overflow-anchor:none}
+body[data-magazine="true"] .reading-track>.slide>.cover{flex:1 0 auto}
+body[data-magazine="true"] .reading-track>.slide>.note-content{flex:0 0 auto;margin-bottom:0;padding-bottom:calc(var(--nav-space) + 48px);border-radius:22px 22px 0 0}
+body[data-magazine="true"].nav-hidden .reading-track>.slide>.note-content{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.reading-track{transition-property:transform;transition-duration:var(--page-duration,220ms);transition-timing-function:cubic-bezier(.18,.76,.24,1);backface-visibility:hidden}
+.reading-track>.slide{backface-visibility:hidden}
+.reading-track>.slide.page-distant{visibility:hidden}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -321,24 +330,38 @@ $('profileEditForm').onsubmit=e=>{e.preventDefault();const name=$('editName').va
 
 
 let commentSession=null;
-let readingIndex=0,readingGesture=null,readingBusyUntil=0,readingSuppressClick=0;
+let readingIndex=0,readingGesture=null,readingBusyUntil=0,readingSuppressClick=0,readingFrame=0,readingSettleTimer=0;
 function readingTrack(){return $('feed').querySelector('.reading-track')}
 function readingPages(){const track=readingTrack();return track?[...track.children]:[]}
 function visibleNote(){return readingPages()[readingIndex]||null}
-function selectReadingPage(index,animate=true){
- const track=readingTrack(),pages=readingPages();if(!track||!pages.length)return;
- readingIndex=Math.max(0,Math.min(pages.length-1,index));
- track.classList.toggle('is-dragging',!animate);
- $('feed').scrollLeft=0;track.style.transform='translate3d('+(-readingIndex*100)+'%,0,0)';
- pages.forEach((page,i)=>{const active=i===readingIndex;page.inert=!active;page.setAttribute('aria-hidden',String(!active))});
- if(!animate){void track.offsetWidth;track.classList.remove('is-dragging')}
- readingBusyUntil=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?performance.now()+280:0;
- syncReactionDock();requestAnimationFrame(syncReactionDock);
+function stopReadingFrame(){if(readingFrame){cancelAnimationFrame(readingFrame);readingFrame=0}}
+function trackPosition(track){
+ const value=getComputedStyle(track).transform;
+ if(value&&value!=='none'){try{return new DOMMatrixReadOnly(value).m41}catch{const m=value.match(/^matrix\(([^)]+)\)$/);if(m)return Number(m[1].split(',')[4])||0}}
+ return -readingIndex*($('feed').clientWidth||1);
 }
-function switchReadingPage(direction){
+function settleReading(){clearTimeout(readingSettleTimer);readingSettleTimer=0;readingBusyUntil=0;syncReactionDock()}
+function selectReadingPage(index,animate=true,duration=220){
+ const track=readingTrack(),pages=readingPages();if(!track||!pages.length)return;
+ stopReadingFrame();clearTimeout(readingSettleTimer);
+ const previous=readingIndex;readingIndex=Math.max(0,Math.min(pages.length-1,index));
+ const motion=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ track.style.setProperty('--page-duration',(motion?duration:0)+'ms');
+ // Commit the last dragged frame before re-enabling the transition.
+ if(track.classList.contains('is-dragging')&&motion)void track.offsetWidth;
+ track.classList.toggle('is-dragging',!motion);
+ $('feed').scrollLeft=0;track.style.transform='translate3d('+(-readingIndex*100)+'%,0,0)';
+ pages.forEach((page,i)=>{const active=i===readingIndex;page.inert=!active;page.setAttribute('aria-hidden',String(!active));page.classList.toggle('page-distant',Math.abs(i-readingIndex)>1&&Math.abs(i-previous)>1)});
+ if(!motion){void track.offsetWidth;track.classList.remove('is-dragging')}
+ readingBusyUntil=motion?performance.now()+duration:0;
+ if(motion){syncReactionDock(false);readingSettleTimer=setTimeout(settleReading,duration+24)}
+ else settleReading();
+}
+function switchReadingPage(direction,duration=220){
  const pages=readingPages(),target=readingIndex+direction;
  if(!pages.length||target<0||target>=pages.length)return false;
- setNavHidden(true);selectReadingPage(target,true);return true;
+ selectReadingPage(target,true,duration);
+ setNavHidden(true);return true;
 }
 function buildReadingTrack(list,previousId,positions){
  const track=el('div','reading-track');
@@ -355,37 +378,40 @@ function installReadingGestures(){
   if(!allowed()||target.closest('button,input,textarea,a,select,label'))return;
   if(kind==='mouse'&&window.getSelection()?.toString())return;
   if(readingGesture)cancel();
-  if(performance.now()<readingBusyUntil)selectReadingPage(readingIndex,false);
-  readingGesture={id,x,y,t:performance.now(),axis:null,dx:0,kind};
+  const now=performance.now();
+  readingGesture={id,x,y,t:now,axis:null,dx:0,kind,width:feed.clientWidth||1,base:null,lastX:x,lastT:now,velocity:0};
  }
  function move(id,x,y,e){
   const g=readingGesture;if(!g||g.id!==id)return;
   const dx=x-g.x,dy=y-g.y;
   if(!g.axis){
    if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
-   if(Math.abs(dx)>Math.abs(dy)*1.12){g.axis='x';readingTrack()?.classList.add('is-dragging');if(g.kind==='mouse')window.getSelection()?.removeAllRanges()}
+   if(Math.abs(dx)>Math.abs(dy)*1.12){g.axis='x';const track=readingTrack();if(!track){readingGesture=null;return}g.base=trackPosition(track);clearTimeout(readingSettleTimer);readingBusyUntil=0;track.classList.add('is-dragging');track.style.transform='translate3d('+g.base+'px,0,0)';if(g.kind==='mouse')window.getSelection()?.removeAllRanges()}
    else if(Math.abs(dy)>=Math.abs(dx)){readingGesture=null;return}
    else return;
   }
   if(g.axis!=='x')return;
   if(e.cancelable)e.preventDefault();
   const track=readingTrack();if(!track){readingGesture=null;return}
-  g.dx=dx;const width=feed.clientWidth||1,edge=(readingIndex===0&&dx>0)||(readingIndex===readingPages().length-1&&dx<0);
-  const drag=edge?dx*.22:Math.max(-width,Math.min(width,dx));
-  track.style.transform='translate3d('+(-readingIndex*width+drag)+'px,0,0)';
+  const now=performance.now(),dt=now-g.lastT;if(dt>0){g.velocity=.65*g.velocity+.35*(x-g.lastX)/dt;g.lastX=x;g.lastT=now}g.dx=dx;const width=g.width,edge=(readingIndex===0&&dx>0)||(readingIndex===readingPages().length-1&&dx<0);
+  const drag=edge?dx*.22:Math.max(-width,Math.min(width,dx));g.offset=g.base+drag;
+  if(!readingFrame)readingFrame=requestAnimationFrame(()=>{readingFrame=0;if(readingGesture===g)track.style.transform='translate3d('+g.offset+'px,0,0)'});
  }
  function finish(id,x,y,e){
   const g=readingGesture;if(!g||g.id!==id)return;
-  readingGesture=null;
-  const dx=x-g.x,dy=y-g.y,elapsed=Math.max(1,performance.now()-g.t),width=feed.clientWidth||1;
+  readingGesture=null;stopReadingFrame();
+  const dx=x-g.x,dy=y-g.y,elapsed=Math.max(1,performance.now()-g.t),width=g.width;
   // A quick flick may end before a move event has locked its direction.
   if(g.axis!=='x'&&!(Math.abs(dx)>Math.abs(dy)*1.3&&Math.abs(dx)>36))return;
   if(e.cancelable)e.preventDefault();
   readingSuppressClick=performance.now()+350;
-  const enough=Math.abs(dx)>=Math.min(72,width*.19)||(Math.abs(dx)>=28&&Math.abs(dx)/elapsed>.28);
-  if(!enough||!switchReadingPage(dx<0?1:-1))selectReadingPage(readingIndex,true);
+  const velocity=performance.now()-g.lastT<100?Math.abs(g.velocity):0;
+  const enough=Math.abs(dx)>=Math.min(72,width*.19)||(Math.abs(dx)>=28&&Math.max(velocity,Math.abs(dx)/elapsed)>.28);
+  if(g.axis==='x'){const track=readingTrack();if(track&&Number.isFinite(g.offset))track.style.transform='translate3d('+g.offset+'px,0,0)'}
+  const duration=Math.max(130,Math.min(245,210-velocity*32));
+  if(!enough||!switchReadingPage(dx<0?1:-1,duration))selectReadingPage(readingIndex,true,180);
  }
- function cancel(){const g=readingGesture;readingGesture=null;if(g?.axis==='x')selectReadingPage(readingIndex,true)}
+ function cancel(){const g=readingGesture;readingGesture=null;stopReadingFrame();if(g?.axis==='x')selectReadingPage(readingIndex,true,180)}
  // Touch Events deliberately handle mobile Safari separately from mouse Pointer Events.
  // Only prevent the default action for a confirmed horizontal gesture; vertical scrolling remains native.
  feed.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancel();return}const p=e.changedTouches[0];start(p.identifier,p.clientX,p.clientY,'touch',e.target)},{passive:true});
@@ -418,14 +444,14 @@ function updateGlassTone(dock){
   const linear=rgb.slice(0,3).map(v=>{const c=Number(v)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)});
   if(.2126*linear[0]+.7152*linear[1]+.0722*linear[2]<.28)dark++;
  }
- dock.dataset.tone=dark>=2?'dark':'light';
+ const tone=dark>=2?'dark':'light';if(dock.dataset.tone!==tone)dock.dataset.tone=tone;
 }
-function syncReactionDock(){
+function syncReactionDock(measure=true){
  const dock=$('reactionDock'),record=currentRecord();
  dock.hidden=!record;
- const top=document.querySelector('.top');if(document.body.dataset.magazine==='true')updateGlassTone(top);else delete top.dataset.tone;
+ const top=document.querySelector('.top');if(measure){if(document.body.dataset.magazine==='true')updateGlassTone(top);else delete top.dataset.tone;}
  if(!record)return;
- updateGlassTone(dock);
+ if(measure)updateGlassTone(dock);
  const active=data.liked.includes(record.id),count=Number(record.likes||0)+Number(active),button=$('likeLaunch');
  button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'取消点赞':'点赞')+'，'+count+' 人点赞');
  $('likeTotal').textContent=count>9999?(count/10000).toFixed(1)+'万':String(count);
@@ -446,7 +472,7 @@ async function shareCurrent(){
  await copyShareText(local?payload.text:url.href);
 }
 function installReactions(){
- let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;syncReactionDock()})};
+ let pending=false,last=0;const schedule=()=>{if(pending)return;pending=true;setTimeout(()=>{requestAnimationFrame(()=>{pending=false;last=performance.now();if(!readingGesture&&last>=readingBusyUntil)syncReactionDock()})},Math.max(0,85-(performance.now()-last)))};
  $('feed').addEventListener('scroll',schedule,{passive:true,capture:true});window.addEventListener('resize',schedule);$('reactionDock').addEventListener('transitionend',e=>{if(e.propertyName==='bottom')schedule()});
  $('likeLaunch').onclick=()=>{const n=currentRecord();if(n){toggle('liked',n.id);syncReactionDock()}};
  $('shareLaunch').onclick=shareCurrent;
@@ -517,7 +543,7 @@ function installCommentDock(){
  if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{if(commentSession)positionCommentDock()});window.visualViewport.addEventListener('scroll',()=>{if(commentSession)positionCommentDock()})}
 }
 
-function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,previousId=visibleNote()?.dataset.note,positions=new Map(readingPages().map(p=>[p.dataset.note,p.scrollTop]));readingGesture=null;readingIndex=0;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,previousId=visibleNote()?.dataset.note,positions=new Map(readingPages().map(p=>[p.dataset.note,p.scrollTop]));readingGesture=null;stopReadingFrame();clearTimeout(readingSettleTimer);readingBusyUntil=0;readingIndex=0;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
@@ -545,8 +571,8 @@ function setNavHidden(hidden,preserve=true){
  if(body.classList.contains('nav-hidden')===hidden)return;
  const page=preserve?visibleNote():null,top=page?.scrollTop||0;
  body.classList.toggle('nav-hidden',hidden);nav.inert=hidden;nav.setAttribute('aria-hidden',String(hidden));
- if(page){void page.clientHeight;page.scrollTop=top}
- requestAnimationFrame(syncReactionDock);
+ if(page&&!readingGesture&&performance.now()>=readingBusyUntil){void page.clientHeight;page.scrollTop=top}
+ requestAnimationFrame(()=>{if(!readingGesture&&performance.now()>=readingBusyUntil)syncReactionDock()});
 }
 function installReadingNav(){
  const feed=$('feed');
