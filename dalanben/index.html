@@ -241,6 +241,68 @@ body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14
 .reading-track{transition-property:transform;transition-duration:var(--page-duration,220ms);transition-timing-function:cubic-bezier(.18,.76,.24,1);backface-visibility:hidden}
 .reading-track>.slide{backface-visibility:hidden}
 .reading-track>.slide.page-distant{visibility:hidden}
+
+/* Independent full-screen publication workspace. */
+#compose{--ed-paper:#fffdf9;--ed-serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif;position:fixed;inset:var(--editor-top,0px) auto auto 50%;transform:translateX(-50%);margin:0;width:min(100%,600px);max-width:100%;height:var(--editor-vh,100dvh);max-height:var(--editor-vh,100dvh);padding:0;border-radius:0;background:var(--ed-paper);color:#252b32;overflow:hidden}
+#compose[open]{display:flex;flex-direction:column}
+#compose::backdrop{background:#e8e7e1}
+.ed-header{flex:none;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px;padding:calc(9px + env(safe-area-inset-top,0px)) 16px 9px;background:#fffdf9;border-bottom:1px solid #272e360c}
+.ed-back{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#323b4509;padding:0}
+.ed-heading{display:flex;flex-direction:column;align-items:center;line-height:1.5}
+.ed-heading strong{font-size:16px;font-weight:700}
+.ed-heading span{font-size:11px;color:#85868a}
+.ed-publish{min-width:70px;min-height:40px;border-radius:23px;padding:8px 17px;background:#254573;color:#fff;font-weight:650;font-size:14px}
+.ed-publish:disabled{background:#e8e8e5;color:#a3a4a5}
+.ed-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ed-scroll::-webkit-scrollbar{display:none}
+#compose #form{display:flex;flex-direction:column;padding:0;gap:0;background:var(--ed-paper);min-height:100%}
+#compose [hidden]{display:none!important}
+.ed-cover-wrap{position:relative}
+#editorCover .cover,#previewCover .cover{aspect-ratio:auto;min-height:220px;height:auto;padding:25px 25px 53px;justify-content:flex-end;gap:7px}
+#editorCover .cover-title,#previewCover .cover-title{font-family:var(--ed-serif);font-size:clamp(26px,7vw,42px);line-height:1.23;letter-spacing:-.02em;max-width:100%;overflow-wrap:anywhere;margin:0}
+#editorCover .tag,#previewCover .tag{font-size:11px;letter-spacing:.12em}
+#editorCover .cover-note,#previewCover .cover-note{font-size:10px;opacity:.72}
+.ed-glass{position:absolute;bottom:10px;right:13px;display:flex;align-items:center;gap:8px;min-height:36px;border:1px solid #ffffff80;background:#ffffffe0;color:#293847;border-radius:22px;padding:6px 13px;font-size:12px;font-weight:650;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 9px #14223815}
+.ed-options{padding:17px 22px;background:#f3f2ed;display:grid;gap:14px;border-bottom:1px solid #27313d0e}
+.ed-label{display:grid;gap:7px;font-size:12px;color:#606770;font-weight:650}
+.ed-label input{width:100%;background:#fffdf9;border:1px solid #dbdcd8;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:450}
+.ed-palettes,.ed-designs{display:flex;gap:10px;flex-wrap:wrap}
+.ed-palettes button{width:35px;height:35px;border:2px solid #fffdf9;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #1e2b4017;position:relative}
+.ed-palettes button[aria-pressed=true]{box-shadow:0 0 0 2px #234573}
+.ed-palettes button[aria-pressed=true]::after{content:"✓";color:var(--swatch-ink,#fff);position:absolute;inset:0;display:grid;place-items:center;font-weight:700}
+.ed-designs button{flex:1 1 48px;max-width:76px;height:43px;border:1px solid #d8dad7;border-radius:10px;background:#fffdf9;color:#687585;display:grid;place-items:center}
+.ed-designs button[aria-pressed=true]{border:2px solid #244573;color:#244573;background:#edf1f5}
+.ed-designs svg{width:33px;height:30px}
+.ed-image-actions{display:flex;align-items:center;gap:16px;font-size:13px}
+.ed-upload{display:flex;align-items:center;gap:7px;min-height:37px;color:#234573;font-weight:650;cursor:pointer}
+#removeCoverImage{color:#a64d4d;padding:7px 0;font-size:12px}
+.ed-hint{margin:-8px 0 0;font-size:11px;color:#85868a}
+.ed-paper{padding:22px clamp(23px,6vw,36px) 12px;display:flex;flex-direction:column;flex:1}
+.ed-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#808389;font-size:12px;margin-bottom:13px}
+.ed-category{display:flex;align-items:center;gap:6px;min-width:0}
+.ed-category select{appearance:auto;border:0;background:#ecece8;padding:6px 10px;border-radius:20px;color:#45536a;font-size:16px;font-weight:600;max-width:160px}
+#editorTitle,#editorBody{display:block;width:100%;padding:0;border:0;border-radius:0;resize:none;background:transparent;outline:0;overflow:hidden;color:#252b32}
+#editorTitle{font-family:var(--ed-serif);font-size:26px;font-weight:750;line-height:1.42;min-height:40px;letter-spacing:-.015em}
+#editorTitle::placeholder,#editorBody::placeholder{color:#a3a5a6}
+.ed-rule{height:1px;background:#27313c12;margin:16px 0}
+#editorBody{font-size:16px;line-height:1.9;min-height:210px;color:#41484e;letter-spacing:.012em}
+.ed-local{font-size:11px;color:#959590;padding:6px 24px 24px;margin:0}
+.ed-footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #242e3b10;background:#fffdf9}
+.ed-modes{display:flex;gap:2px;padding:3px;border-radius:22px;background:#eaeae5}
+.ed-modes button{padding:7px 19px;min-height:34px;font-size:13px;border-radius:20px;color:#777d81}
+.ed-modes button[aria-pressed=true]{background:#fffdf9;color:#24384d;font-weight:650;box-shadow:0 1px 4px #1f2b3912}
+.ed-discard{font-size:12px;color:#92908e;padding:8px 0}
+.ed-preview{min-height:100%;background:#fffdf9}
+#previewCover .cover{min-height:clamp(260px,46dvh,420px)}
+.ed-preview-paper{position:relative;margin-top:-24px;background:#fffdf9;border-radius:24px 24px 0 0;padding:25px clamp(23px,6vw,36px) 34px}
+.ed-author{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+.ed-preview-paper h2{font-family:var(--ed-serif);font-size:22px;line-height:1.5;margin:14px 0 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ed-preview-paper p{font-size:15px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;color:#42474c;margin:0}
+.cover.has-cover-photo{color:#fff;background:#263140}
+.cover.has-cover-photo>.cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover.has-cover-photo:before{background:linear-gradient(180deg,#0003,transparent 28%,#0009 72%,#000b)!important;z-index:-1}
+.cover.has-cover-photo .art{display:none}
+@media(max-height:550px){.ed-header,.ed-footer{padding-top:5px;padding-bottom:5px}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -262,7 +324,27 @@ body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14
 <div id="commentScroll" class="comment-scroll"><div id="commentList" class="comments-list" aria-live="polite"></div><div id="commentMore" class="comment-more" hidden><button id="commentLoad" type="button">展开更多评论</button><button id="commentCollapse" class="collapse-comments" type="button" hidden>收起评论</button></div></div>
 <form id="commentForm" class="inline-comment-form"><input id="commentInput" type="text" maxlength="300" required placeholder="说点什么…" aria-label="评论内容" autocomplete="off" enterkeyhint="send"><button id="commentSend" type="submit" disabled>发送</button></form>
 </dialog>
-<dialog id="compose" class="compose" aria-labelledby="composeLabel"><div class="dialog-top"><strong id="composeLabel">写笔记</strong><button type="button" class="close" id="closeCompose" aria-label="关闭编辑器">✕</button></div><form id="form"><p class="note">这是预览。发布的笔记只保存在当前浏览器，其他人看不到。</p><label class="field">标题<input name="title" maxlength="60" required placeholder="给这条笔记起个标题"></label><label class="field">分类<select name="category"></select></label><label class="field">正文<textarea name="body" maxlength="3500" required placeholder="把你的发现、过程或来源写下来…"></textarea></label><div class="form-actions"><button class="primary" type="submit">保存到本机</button></div></form></dialog>
+<dialog id="compose" class="compose" aria-labelledby="composeLabel">
+<header class="ed-header"><button type="button" id="closeCompose" class="ed-back" aria-label="退出编辑器" autofocus><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="ed-heading"><strong id="composeLabel">新建笔记</strong><span id="draftStatus" role="status">本机草稿</span></div><button type="submit" form="form" id="publishNote" class="ed-publish" disabled>发布</button></header>
+<div class="ed-scroll" id="editorScroll"><form id="form" novalidate>
+<div class="ed-cover-wrap"><div id="editorCover"></div><button type="button" id="coverSettings" class="ed-glass" aria-expanded="false" aria-controls="coverOptions">编辑封面 <span aria-hidden="true">›</span></button></div>
+<section id="coverOptions" class="ed-options" hidden>
+<label class="ed-label">封面文字<input name="kicker" maxlength="40" placeholder="默认使用文章标题"></label>
+<div class="ed-label">封面配色<div id="paletteOptions" class="ed-palettes" role="group" aria-label="封面配色"></div></div>
+<div class="ed-label">封面图案<div id="designOptions" class="ed-designs" role="group" aria-label="封面图案"></div></div>
+<div class="ed-image-actions"><label for="coverFile" class="ed-upload">＋ 上传封面图片</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp" class="sr"><button type="button" id="removeCoverImage" hidden>移除图片</button></div>
+<p id="coverImageStatus" class="ed-hint" role="status">可选 · 图片将压缩后保存在本机</p>
+</section>
+<div class="ed-paper">
+<div class="ed-meta"><label class="ed-category">栏目 <select name="category" aria-label="选择栏目"></select></label><span id="editorCount">0 字</span></div>
+<label class="sr" for="editorTitle">文章标题</label><textarea id="editorTitle" name="title" rows="1" maxlength="120" placeholder="文章标题" required></textarea>
+<div class="ed-rule"></div><label class="sr" for="editorBody">文章正文</label><textarea id="editorBody" name="body" rows="8" maxlength="12000" placeholder="从一个想法开始，写下你想分享的内容…" required></textarea>
+</div><p class="ed-local">当前为本机原型，发布后仅在此浏览器可见。</p>
+</form>
+<section id="editorPreview" class="ed-preview" aria-label="文章预览" hidden><div id="previewCover"></div><div class="ed-preview-paper"><div class="ed-author"><span class="avatar" id="previewAvatar">我</span><span id="previewName">我</span></div><h2 id="previewTitle"></h2><p id="previewBody"></p></div></section>
+</div>
+<footer class="ed-footer"><div class="ed-modes" role="group" aria-label="编辑与预览"><button type="button" id="editorWriteMode" aria-pressed="true">编辑</button><button type="button" id="editorPreviewMode" aria-pressed="false">预览</button></div><button type="button" id="discardDraft" class="ed-discard">清空草稿</button></footer>
+</dialog>
 <dialog id="shareCopyDialog" class="share-copy-dialog" aria-labelledby="shareCopyTitle"><h2 id="shareCopyTitle">复制分享内容</h2><textarea id="shareCopyText" readonly aria-label="分享内容"></textarea><button id="shareCopyClose" type="button">关闭</button></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
@@ -302,7 +384,7 @@ function notice(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout
 function el(tag,cl,txt){const n=document.createElement(tag);if(cl)n.className=cl;if(txt!==undefined)n.textContent=txt;return n}
 function btn(cl,txt){const b=el('button',cl,txt);b.type='button';return b}
 function toggle(k,id){const a=data[k],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);persist();return i<0}
-function cover(n){const c=el('div','cover '+n.palette);c.style.setProperty('--ratio',n.ratio);c.append(el('span','tag',n.category),el('span','cover-title',n.kicker),el('span','cover-note',n.id.startsWith('local-')?'我的本机笔记':'大蓝本儿 · 示例笔记'));const v=el('span','art');v.setAttribute('aria-hidden','true');v.innerHTML='<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5">'+art[n.design]+'</svg>';c.append(v);return c}
+function cover(n){const c=el('div','cover '+n.palette);c.style.setProperty('--ratio',n.ratio);c.append(el('span','tag',n.category),el('span','cover-title',n.kicker),el('span','cover-note',n.id.startsWith('local-')?'我的本机笔记':'大蓝本儿 · 示例笔记'));const v=el('span','art');v.setAttribute('aria-hidden','true');v.innerHTML='<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5">'+art[n.design]+'</svg>';c.append(v);if(isCoverImage(n.coverImage)){c.classList.add('has-cover-photo');const img=el('img','cover-photo');img.alt='';img.src=n.coverImage;c.prepend(img)}return c}
 function all(){return [...data.mine,...seed]}
 function filtered(){const q=state.query.trim().toLowerCase();if(state.view==='nearby')return [];return all().filter(n=>(state.view!=='profile'||(state.profile==='mine'?n.id.startsWith('local-'):data[state.profile].includes(n.id)))&&(state.view!=='following'||data.following.includes(n.author))&&(!q||[n.title,n.kicker,n.body,n.category,n.author].join(' ').toLowerCase().includes(q)))}
 function heartButton(n){const b=btn('heart');b.innerHTML=icons.heart;const count=el('span');b.append(count);function sync(){const active=data.liked.includes(n.id);b.setAttribute('aria-label',(active?'取消点赞':'点赞')+'，'+(n.likes+Number(active))+' 人点赞');b.setAttribute('aria-pressed',active);count.textContent=n.likes+Number(active)}sync();b.onclick=()=>{toggle('liked',n.id);sync()};b.like=()=>{if(!data.liked.includes(n.id)){data.liked.push(n.id);persist();sync()}};return b}
@@ -626,16 +708,82 @@ function installGlassNav(){
  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(nav);else window.addEventListener('resize',resize);
  resize();
 }
-function navigate(view){closeCommentDock();setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile'){state.profile='mine';setProfileEditing(false)}render();if(readingTrack()){selectReadingPage(0,false);const page=visibleNote();if(page)page.scrollTop=0}else $('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
+function navigate(view){closeCommentDock();setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';openEditor();return}state.view=view;state.query='';$('search').value='';if(view==='profile'){state.profile='mine';setProfileEditing(false)}render();if(readingTrack()){selectReadingPage(0,false);const page=visibleNote();if(page)page.scrollTop=0}else $('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
 for(const cat of categories)if(cat!=='全部'){const o=el('option','',cat);o.value=cat;$('form').elements.category.add(o)}
 for(const n of document.querySelectorAll('[data-icon]'))n.innerHTML=icons[n.dataset.icon]||'';
 for(const n of document.querySelectorAll('[data-nav]'))n.addEventListener('click',()=>navigate(n.dataset.nav));
 for(const n of document.querySelectorAll('[data-profile]'))n.onclick=()=>{state.profile=n.dataset.profile;render()};
 $('search').addEventListener('input',e=>{state.query=e.currentTarget.value;render()});
 $('searchBack').onclick=()=>navigate('feed');$('searchClear').onclick=()=>{state.query='';$('search').value='';render();$('search').focus()};
-$('closeCompose').onclick=()=>$('compose').close();
-$('compose').addEventListener('close',()=>{document.querySelector('.bottom').dataset.selected=state.view==='profile'?'profile':'feed'});
-$('form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim(),body=String(f.get('body')).trim(),category=String(f.get('category'));if(!title||!body){notice('请填写标题和正文');return}const id='local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);data.mine.unshift({id,title,body,category,kicker:title.slice(0,14),author:'我',likes:0,palette:'cobalt',design:1,ratio:1.23});const ok=persist();e.currentTarget.reset();$('compose').close();navigate('feed');notice(ok?'笔记已保存到本机':'浏览器禁用了存储，刷新后不会保留')});
+// Local draft workspace: published feed is changed only after successful persistence.
+const draftKey='aiguail.dalanben.draft.v2';
+const edPalettes=[['cobalt','#224cc0','深蓝'],['ink','#172e66','墨蓝'],['periwinkle','#d6e1fb','雾蓝'],['mint','#ddeae3','薄荷'],['lavender','#e7def9','浅紫'],['ultra','#294eaa','钴蓝'],['sand','#ece4ce','暖砂'],['sky','#d0e7fa','天空']];
+let edPalette='cobalt',edDesign=1,edImage='',edUpload=0,edLoading=false,draftTimer=0,edMode='write',publishing=false,edCoverKey='';
+function isCoverImage(v){return typeof v==='string'&&v.length<500000&&v.startsWith('data:image/jpeg;base64,')&&/^[A-Za-z0-9+/=]+$/.test(v.slice(23))}
+function draftValues(){const fields=$('form').elements;return {title:fields.title.value.trim(),body:fields.body.value,category:fields.category.value,kicker:fields.kicker.value.trim(),palette:edPalette,design:edDesign,coverImage:edImage}}
+function loadDraft(){
+ let d={};try{const saved=JSON.parse(localStorage.getItem(draftKey)||'{}');if(saved&&typeof saved==='object')d=saved}catch{}
+ const fields=$('form').elements;fields.title.value=String(d.title||'').slice(0,120);fields.body.value=String(d.body||'').slice(0,12000);fields.kicker.value=String(d.kicker||'').slice(0,40);
+ fields.category.value=categories.includes(d.category)&&d.category!=='全部'?d.category:'学习方法';
+ edPalette=edPalettes.some(p=>p[0]===d.palette)?d.palette:'cobalt';edDesign=Number.isInteger(d.design)&&d.design>=0&&d.design<art.length?d.design:1;edImage=isCoverImage(d.coverImage)?d.coverImage:'';
+}
+function saveDraft(){
+ clearTimeout(draftTimer);draftTimer=0;if(publishing)return;
+ const d=draftValues();
+ try{if(d.title||d.body.trim()||d.kicker||d.coverImage||d.palette!=='cobalt'||d.design!==1||d.category!=='学习方法'){localStorage.setItem(draftKey,JSON.stringify(d));$('draftStatus').textContent='草稿已保存'}else{localStorage.removeItem(draftKey);$('draftStatus').textContent='本机草稿'}}catch{$('draftStatus').textContent='草稿未保存 · 存储不足'}
+}
+function queueDraft(){clearTimeout(draftTimer);$('draftStatus').textContent='正在保存…';draftTimer=setTimeout(saveDraft,350)}
+function editorRecord(){const d=draftValues();return {...d,id:'local-preview',title:d.title||'文章标题',kicker:d.kicker||d.title||'写下你的发现',author:'我',likes:0,ratio:1.23}}
+function fitEditorText(){for(const id of ['editorTitle','editorBody']){const node=$(id);if(node.offsetWidth){node.style.height='auto';node.style.height=node.scrollHeight+'px'}}}
+function updateEditor(){
+ const n=editorRecord(),d=draftValues(),coverKey=JSON.stringify([n.kicker,n.category,n.palette,n.design,n.coverImage]);
+ if(coverKey!==edCoverKey){$('editorCover').replaceChildren(cover(n));edCoverKey=coverKey}
+ $('editorCount').textContent=Array.from(d.body.trim()).length+' 字';$('publishNote').disabled=edLoading||!d.title||!d.body.trim();$('removeCoverImage').hidden=!edImage;
+ for(const b of $('paletteOptions').children)b.setAttribute('aria-pressed',String(b.dataset.palette===edPalette));
+ for(const b of $('designOptions').children)b.setAttribute('aria-pressed',String(Number(b.dataset.design)===edDesign));
+ if(edMode==='preview'){$('previewCover').replaceChildren(cover(n));$('previewTitle').textContent=n.title;$('previewBody').textContent=d.body.trim()||'正文预览';$('previewName').textContent=n.author;$('previewAvatar').textContent=Array.from(n.author)[0]||'我'}
+ fitEditorText();
+}
+function setEditorMode(mode){edMode=mode;$('form').hidden=mode==='preview';$('editorPreview').hidden=mode!=='preview';$('editorWriteMode').setAttribute('aria-pressed',String(mode==='write'));$('editorPreviewMode').setAttribute('aria-pressed',String(mode==='preview'));$('editorScroll').scrollTop=0;updateEditor()}
+function setCoverOptions(open){$('coverOptions').hidden=!open;$('coverSettings').setAttribute('aria-expanded',String(open))}
+function positionEditor(){if(!$('compose').open)return;const v=window.visualViewport;document.documentElement.style.setProperty('--editor-vh',(v?v.height:window.innerHeight)+'px');document.documentElement.style.setProperty('--editor-top',(v?v.offsetTop:0)+'px')}
+function openEditor(){
+ publishing=false;edLoading=false;edUpload++;loadDraft();edCoverKey='';$('coverImageStatus').textContent='可选 · 图片将压缩后保存在本机';$('coverFile').value='';$('draftStatus').textContent='本机草稿';setCoverOptions(false);$('compose').showModal();positionEditor();setEditorMode('write');$('closeCompose').focus({preventScroll:true});requestAnimationFrame(fitEditorText)
+}
+function closeEditor(){if(!$('compose').open)return;saveDraft();$('compose').close()}
+async function encodeCover(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('请选择 JPG、PNG 或 WebP 图片');
+ if(file.size>20*1024*1024)throw Error('请选择小于 20 MB 的图片');
+ const url=URL.createObjectURL(file);
+ try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('无法读取这张图片'));img.src=url});
+ const scale=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('无法处理图片');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ for(const q of [.8,.65,.5,.35]){const result=canvas.toDataURL('image/jpeg',q);if(isCoverImage(result)&&result.length<450000)return result}throw Error('图片压缩后仍过大，请换一张图片')
+ }finally{URL.revokeObjectURL(url)}
+}
+function installEditor(){
+ for(const [key,color,label] of edPalettes){const b=btn('');b.dataset.palette=key;b.style.setProperty('--swatch',color);if(['periwinkle','mint','lavender','sand','sky'].includes(key))b.style.setProperty('--swatch-ink','#26384d');b.setAttribute('aria-label',label);b.onclick=()=>{edPalette=key;updateEditor();queueDraft()};$('paletteOptions').append(b)}
+ art.forEach((shape,i)=>{const b=btn('');b.dataset.design=i;b.setAttribute('aria-label','图案 '+(i+1));b.innerHTML='<svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">'+shape+'</svg>';b.onclick=()=>{edDesign=i;updateEditor();queueDraft()};$('designOptions').append(b)});
+ $('form').addEventListener('input',e=>{if(e.target.id==='coverFile')return;updateEditor();queueDraft()});
+ $('form').elements.category.addEventListener('change',()=>{updateEditor();queueDraft()});
+ $('coverSettings').onclick=()=>setCoverOptions($('coverOptions').hidden);
+ $('editorWriteMode').onclick=()=>setEditorMode('write');$('editorPreviewMode').onclick=()=>{document.activeElement?.blur();setEditorMode('preview')};
+ $('closeCompose').onclick=closeEditor;$('compose').addEventListener('cancel',e=>{e.preventDefault();closeEditor()});
+ $('compose').addEventListener('close',()=>{clearTimeout(draftTimer);edUpload++;edLoading=false;document.documentElement.style.removeProperty('--editor-vh');document.documentElement.style.removeProperty('--editor-top');document.querySelector('.bottom').dataset.selected=state.view==='profile'?'profile':'feed'});
+ $('discardDraft').onclick=()=>{if(!confirm('清空当前草稿？此操作不会影响已发布笔记。'))return;clearTimeout(draftTimer);edUpload++;edLoading=false;edImage='';edPalette='cobalt';edDesign=1;$('form').reset();$('form').elements.category.value='学习方法';$('coverImageStatus').textContent='可选 · 图片将压缩后保存在本机';setEditorMode('write');saveDraft()};
+ $('coverFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const token=++edUpload;edLoading=true;updateEditor();$('coverImageStatus').textContent='正在处理图片…';try{const img=await encodeCover(file);if(token!==edUpload)return;edImage=img;$('coverImageStatus').textContent='封面图片已就绪';queueDraft()}catch(err){if(token===edUpload)$('coverImageStatus').textContent=err.message||'图片处理失败'}finally{if(token===edUpload){edLoading=false;e.target.value='';updateEditor()}}});
+ $('removeCoverImage').onclick=()=>{edUpload++;edLoading=false;edImage='';$('coverFile').value='';$('coverImageStatus').textContent='已移除图片';updateEditor();queueDraft()};
+ $('form').addEventListener('submit',e=>{
+  e.preventDefault();const d=draftValues();if(edLoading||publishing||!d.title||!d.body.trim())return;
+  publishing=true;clearTimeout(draftTimer);const id='local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  const n={...d,id,body:d.body.trim(),kicker:d.kicker||d.title,author:'我',likes:0,ratio:1.23};
+  data.mine.unshift(n);if(!persist()){data.mine.shift();publishing=false;saveDraft();$('draftStatus').textContent='发布失败 · 本机存储不足';return}
+  try{localStorage.removeItem(draftKey)}catch{}
+  $('form').reset();edImage='';$('compose').close();publishing=false;navigate('feed');notice('已发布到本机');
+ });
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',positionEditor);window.visualViewport.addEventListener('scroll',positionEditor)}
+ window.addEventListener('resize',()=>{positionEditor();if($('compose').open)fitEditorText()});window.addEventListener('pagehide',()=>{if($('compose').open)saveDraft()});
+}
+installEditor();
 installGlassNav();installReadingNav();installCommentDock();installReactions();installReadingGestures();
 
 document.addEventListener('keydown',e=>{
