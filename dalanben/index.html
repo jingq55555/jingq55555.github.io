@@ -226,11 +226,18 @@ body[data-magazine="true"] .site.immersive .reading-track>.slide{display:block;f
 body[data-magazine="true"] .reading-track{touch-action:pan-y}
 body[data-magazine="true"] .reading-track>.slide,body[data-magazine="true"] .reading-track>.slide .slide-copy{touch-action:pan-y}
 
-/* Compact article endings and uninterrupted paper; the cover absorbs surplus height on short notes. */
-body[data-magazine="true"] .site.immersive .reading-track>.slide{display:flex;flex-direction:column;padding:0 var(--mag-inset);overflow-anchor:none}
-body[data-magazine="true"] .reading-track>.slide>.cover{flex:1 0 auto}
-body[data-magazine="true"] .reading-track>.slide>.note-content{flex:0 0 auto;margin-bottom:0;padding-bottom:calc(var(--nav-space) + 48px);border-radius:22px 22px 0 0}
-body[data-magazine="true"].nav-hidden .reading-track>.slide>.note-content{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+/* Continuous editorial sheet: the reading surface extends to the viewport edge.
+   Short notes use a proportionally larger cover, never an isolated floating text card. */
+body[data-magazine="true"] .site.immersive .reading-track>.slide{display:flex;flex-direction:column;padding:0;background:var(--mag-card);overflow-anchor:none}
+body[data-magazine="true"] .reading-track>.slide>.cover{flex:0 0 auto;margin:0;min-height:clamp(280px,46dvh,475px);padding-left:26px;padding-right:26px}
+body[data-magazine="true"] .reading-track>.slide>.note-content{display:flex;flex-direction:column;flex:1 0 auto;width:100%;margin:-25px 0 0;padding:25px clamp(22px,6vw,36px) calc(var(--nav-space) + 51px);border-radius:25px 25px 0 0;background:var(--mag-card);box-shadow:none}
+body[data-magazine="true"].nav-hidden .reading-track>.slide>.note-content{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+body[data-magazine="true"] .reading-track>.slide.short-note>.cover{flex:1 0 auto;min-height:clamp(280px,50dvh,420px);max-height:66%}
+body[data-magazine="true"] .reading-track>.slide.short-note>.note-content{flex:1 0 auto;padding-top:24px}
+body[data-magazine="true"] .reading-track>.slide.short-note .slide-body{font-size:16px;line-height:1.9}
+body[data-magazine="true"] .reaction-dock{--glass-tint:rgba(255,253,249,.48)}
+body[data-magazine="true"] .reaction-dock[data-tone="dark"]{--glass-tint:rgba(14,22,34,.28)}
+@media(max-height:680px){body[data-magazine="true"] .reading-track>.slide>.cover{min-height:clamp(230px,44dvh,345px)}body[data-magazine="true"] .reading-track>.slide.short-note>.cover{min-height:clamp(230px,47dvh,330px)}body[data-magazine="true"] .reading-track>.slide>.note-content{padding-top:20px}}
 .reading-track{transition-property:transform;transition-duration:var(--page-duration,220ms);transition-timing-function:cubic-bezier(.18,.76,.24,1);backface-visibility:hidden}
 .reading-track>.slide{backface-visibility:hidden}
 .reading-track>.slide.page-distant{visibility:hidden}
@@ -304,7 +311,7 @@ function card(n){const a=el('article','card');const b=btn('open');b.setAttribute
 
 
 function slide(n,i,total){
- const a=el('article','slide');a.dataset.note=n.id;a.setAttribute('aria-label',n.title);
+ const a=el('article','slide');a.dataset.note=n.id;a.setAttribute('aria-label',n.title);a.classList.toggle('short-note',Array.from(n.body.trim()).length<=220);
  const c=cover(n);c.append(el('span','slide-index',(i+1)+' / '+total));a.append(c);
  const content=el('div','note-content'),copy=el('div','slide-copy'),authorline=el('div','authorline'),person=el('div','person');
  person.append(el('span','avatar',n.author.slice(0,1)),el('span','',n.author));authorline.append(person);
