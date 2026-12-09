@@ -221,6 +221,10 @@ body[data-magazine="true"] .site.immersive .reading-track>.slide{display:block;f
 .immersive-feed.comment-locked .reading-track>.slide{overflow-y:hidden}
 .reading-track>.slide[aria-hidden="true"]{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.reading-track{transition:none!important}}
+/* Keep the outer viewport from silently scrolling the transformed track on focus. */
+@supports(overflow:clip){body[data-magazine="true"] .immersive-feed{overflow:clip}}
+body[data-magazine="true"] .reading-track{touch-action:pan-y}
+body[data-magazine="true"] .reading-track>.slide,body[data-magazine="true"] .reading-track>.slide .slide-copy{touch-action:pan-y}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -325,7 +329,7 @@ function selectReadingPage(index,animate=true){
  const track=readingTrack(),pages=readingPages();if(!track||!pages.length)return;
  readingIndex=Math.max(0,Math.min(pages.length-1,index));
  track.classList.toggle('is-dragging',!animate);
- track.style.transform='translate3d('+(-readingIndex*100)+'%,0,0)';
+ $('feed').scrollLeft=0;track.style.transform='translate3d('+(-readingIndex*100)+'%,0,0)';
  pages.forEach((page,i)=>{const active=i===readingIndex;page.inert=!active;page.setAttribute('aria-hidden',String(!active))});
  if(!animate){void track.offsetWidth;track.classList.remove('is-dragging')}
  readingBusyUntil=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?performance.now()+280:0;
@@ -346,44 +350,61 @@ function buildReadingTrack(list,previousId,positions){
 }
 function installReadingGestures(){
  const feed=$('feed');let wheelTotal=0,wheelTime=0,wheelLockUntil=0;
- const allowed=()=>feed.classList.contains('immersive-feed')&&!commentSession&&!$('compose').open&&!$('shareCopyDialog').open&&performance.now()>=readingBusyUntil;
- function resetGesture(){if(!readingGesture)return;const g=readingGesture;readingGesture=null;if(feed.hasPointerCapture(g.id))feed.releasePointerCapture(g.id);if(g.axis==='x')selectReadingPage(readingIndex,true)}
- feed.addEventListener('pointerdown',e=>{
-  if(!allowed()||!e.isPrimary||!['touch','pen'].includes(e.pointerType)||e.target.closest('button,input,textarea,a,select,label'))return;
-  readingGesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),axis:null,dx:0};
- });
- feed.addEventListener('pointermove',e=>{
-  const g=readingGesture;if(!g||g.id!==e.pointerId)return;
-  const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!g.axis){if(Math.hypot(dx,dy)<12)return;if(Math.abs(dx)>Math.abs(dy)*1.25){g.axis='x';feed.setPointerCapture(e.pointerId);readingTrack()?.classList.add('is-dragging')}else if(Math.abs(dy)>Math.abs(dx)*1.1){readingGesture=null;return}else return}
+ const allowed=()=>feed.classList.contains('immersive-feed')&&!!readingTrack()&&!commentSession&&!$('compose').open&&!$('shareCopyDialog').open;
+ function start(id,x,y,kind,target){
+  if(!allowed()||target.closest('button,input,textarea,a,select,label'))return;
+  if(kind==='mouse'&&window.getSelection()?.toString())return;
+  if(readingGesture)cancel();
+  if(performance.now()<readingBusyUntil)selectReadingPage(readingIndex,false);
+  readingGesture={id,x,y,t:performance.now(),axis:null,dx:0,kind};
+ }
+ function move(id,x,y,e){
+  const g=readingGesture;if(!g||g.id!==id)return;
+  const dx=x-g.x,dy=y-g.y;
+  if(!g.axis){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+   if(Math.abs(dx)>Math.abs(dy)*1.12){g.axis='x';readingTrack()?.classList.add('is-dragging');if(g.kind==='mouse')window.getSelection()?.removeAllRanges()}
+   else if(Math.abs(dy)>=Math.abs(dx)){readingGesture=null;return}
+   else return;
+  }
   if(g.axis!=='x')return;
+  if(e.cancelable)e.preventDefault();
   const track=readingTrack();if(!track){readingGesture=null;return}
   g.dx=dx;const width=feed.clientWidth||1,edge=(readingIndex===0&&dx>0)||(readingIndex===readingPages().length-1&&dx<0);
   const drag=edge?dx*.22:Math.max(-width,Math.min(width,dx));
   track.style.transform='translate3d('+(-readingIndex*width+drag)+'px,0,0)';
+ }
+ function finish(id,x,y,e){
+  const g=readingGesture;if(!g||g.id!==id)return;
+  readingGesture=null;
+  const dx=x-g.x,dy=y-g.y,elapsed=Math.max(1,performance.now()-g.t),width=feed.clientWidth||1;
+  // A quick flick may end before a move event has locked its direction.
+  if(g.axis!=='x'&&!(Math.abs(dx)>Math.abs(dy)*1.3&&Math.abs(dx)>36))return;
   if(e.cancelable)e.preventDefault();
- },{passive:false});
- feed.addEventListener('pointerup',e=>{
-  const g=readingGesture;if(!g||g.id!==e.pointerId)return;
-  readingGesture=null;if(feed.hasPointerCapture(e.pointerId))feed.releasePointerCapture(e.pointerId);
-  if(g.axis!=='x')return;
-  readingSuppressClick=performance.now()+400;
-  const dx=e.clientX-g.x,elapsed=Math.max(1,performance.now()-g.t),width=feed.clientWidth||1;
-  const enough=Math.abs(dx)>=Math.min(86,width*.22)||(Math.abs(dx)>=32&&Math.abs(dx)/elapsed>.35);
-  const direction=dx<0?1:-1;
-  if(!enough||!switchReadingPage(direction))selectReadingPage(readingIndex,true);
- });
- feed.addEventListener('pointercancel',resetGesture);
- feed.addEventListener('lostpointercapture',resetGesture);
+  readingSuppressClick=performance.now()+350;
+  const enough=Math.abs(dx)>=Math.min(72,width*.19)||(Math.abs(dx)>=28&&Math.abs(dx)/elapsed>.28);
+  if(!enough||!switchReadingPage(dx<0?1:-1))selectReadingPage(readingIndex,true);
+ }
+ function cancel(){const g=readingGesture;readingGesture=null;if(g?.axis==='x')selectReadingPage(readingIndex,true)}
+ // Touch Events deliberately handle mobile Safari separately from mouse Pointer Events.
+ // Only prevent the default action for a confirmed horizontal gesture; vertical scrolling remains native.
+ feed.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancel();return}const p=e.changedTouches[0];start(p.identifier,p.clientX,p.clientY,'touch',e.target)},{passive:true});
+ feed.addEventListener('touchmove',e=>{if(e.touches.length!==1){cancel();return}const p=[...e.touches].find(t=>t.identifier===readingGesture?.id);if(p&&readingGesture?.kind==='touch')move(p.identifier,p.clientX,p.clientY,e)},{passive:false,capture:true});
+ feed.addEventListener('touchend',e=>{const p=[...e.changedTouches].find(t=>t.identifier===readingGesture?.id);if(p&&readingGesture?.kind==='touch')finish(p.identifier,p.clientX,p.clientY,e)},{passive:false});
+ feed.addEventListener('touchcancel',()=>{if(readingGesture?.kind==='touch')cancel()},{passive:true});
+ feed.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return;start(e.pointerId,e.clientX,e.clientY,'mouse',e.target)});
+ window.addEventListener('pointermove',e=>{if(readingGesture?.kind==='mouse')move(e.pointerId,e.clientX,e.clientY,e)},{passive:false});
+ window.addEventListener('pointerup',e=>{if(readingGesture?.kind==='mouse')finish(e.pointerId,e.clientX,e.clientY,e)});
+ window.addEventListener('pointercancel',()=>{if(readingGesture?.kind==='mouse')cancel()});
  feed.addEventListener('click',e=>{if(e.detail&&performance.now()<readingSuppressClick){e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
  feed.addEventListener('wheel',e=>{
-  if(!feed.classList.contains('immersive-feed')||commentSession||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.25)return;
-  e.preventDefault();const now=performance.now();if(now<wheelLockUntil||!allowed())return;
+  if(!allowed()||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.25||!e.deltaX)return;
+  e.preventDefault();const now=performance.now();if(now<wheelLockUntil||now<readingBusyUntil)return;
   if(now-wheelTime>180||Math.sign(e.deltaX)!==Math.sign(wheelTotal))wheelTotal=0;
   wheelTime=now;wheelTotal+=e.deltaX*(e.deltaMode===1?16:1);
-  if(Math.abs(wheelTotal)>=65){switchReadingPage(wheelTotal>0?1:-1);wheelTotal=0;wheelLockUntil=now+500}
+  if(Math.abs(wheelTotal)>=55){switchReadingPage(wheelTotal>0?1:-1);wheelTotal=0;wheelLockUntil=now+450}
  },{passive:false});
- window.addEventListener('blur',resetGesture);
+ window.addEventListener('blur',cancel);
 }
 function currentRecord(){const note=visibleNote();return note?all().find(n=>n.id===note.dataset.note):null}
 function updateGlassTone(dock){
