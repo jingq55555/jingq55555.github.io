@@ -211,6 +211,16 @@ body.keyboard-open #commentDock{bottom:calc(var(--keyboard-gap,0px) + 5px);heigh
 @keyframes discussion-in{from{opacity:.4;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(prefers-reduced-motion:reduce){#commentDock[open]{animation:none}}
 @media(prefers-reduced-transparency:reduce){#commentDock{background:#fffdf9;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Orthogonal reading: a horizontal page track, each article owns vertical scrolling. */
+body[data-magazine="true"] .immersive-feed{height:100%;overflow:hidden;scroll-snap-type:none;touch-action:pan-y;overscroll-behavior:none;position:relative}
+.reading-track{display:flex;width:100%;height:100%;align-items:stretch;transform:translate3d(0,0,0);transition:transform .27s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.reading-track.is-dragging{transition:none;user-select:none;-webkit-user-select:none}
+body[data-magazine="true"] .site.immersive .reading-track>.slide{display:block;flex:0 0 100%;width:100%;height:100%;min-height:0;max-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-align:none;scroll-snap-stop:normal;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.reading-track>.slide::-webkit-scrollbar{display:none}
+.immersive-feed.comment-locked .reading-track>.slide{overflow-y:hidden}
+.reading-track>.slide[aria-hidden="true"]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.reading-track{transition:none!important}}
 </style></head><body>
 <header class="top"><div class="mobilebar" id="mobilebar"><button class="brand" type="button" data-nav="feed" aria-label="大蓝本儿，回到发现"><span class="mark" aria-hidden="true">本</span></button><nav class="topchoices" id="topchoices" aria-label="首页切换"><button type="button" data-nav="following" aria-pressed="false">关注</button><button type="button" data-nav="feed" aria-pressed="true">发现</button></nav><button class="iconbtn" type="button" data-nav="search" aria-label="搜索笔记"><span data-icon="search" aria-hidden="true"></span></button></div><div class="searchbar" id="searchbar" hidden><button type="button" class="iconbtn" id="searchBack" aria-label="返回首页">‹</button><label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr">搜索笔记</span><input id="search" type="search" placeholder="搜索笔记" autocomplete="off"></label><button class="quiet" id="searchClear" type="button">清空</button></div></header>
 <main class="site"><h1 id="viewTitle" class="sr">大蓝本儿 · 发现</h1><section id="profile" class="profile" hidden>
@@ -291,7 +301,7 @@ function slide(n,i,total){
  installDoubleLike(c,copy,{like:()=>{if(!data.liked.includes(n.id)){data.liked.push(n.id);persist()}syncReactionDock()}});
  return a
 }
-function jumpToNote(id){navigate('feed');const target=[...$('feed').children].find(n=>n.dataset.note===id);if(target)$('feed').scrollTop=target.offsetTop}
+function jumpToNote(id){navigate('feed');const idx=readingPages().findIndex(n=>n.dataset.note===id);if(idx>=0){selectReadingPage(idx,false);const page=visibleNote();if(page)page.scrollTop=0}}
 
 const profileStorageKey='aiguail.dalanben.profile.v1';
 let profileInfo={name:'我',bio:''};
@@ -307,14 +317,74 @@ $('profileEditForm').onsubmit=e=>{e.preventDefault();const name=$('editName').va
 
 
 let commentSession=null;
-function visibleNote(){
- const feed=$('feed');if(!feed.classList.contains('immersive-feed'))return null;
- const r=feed.getBoundingClientRect(),mid=(r.top+r.bottom)/2;
- let best=null,overlap=0;
- for(const note of feed.querySelectorAll('.slide')){const nr=note.getBoundingClientRect();const amount=Math.max(0,Math.min(nr.bottom,r.bottom)-Math.max(nr.top,r.top));if(nr.top<=mid&&nr.bottom>mid&&amount>0)return note;if(amount>overlap){overlap=amount;best=note}}
- return best;
+let readingIndex=0,readingGesture=null,readingBusyUntil=0,readingSuppressClick=0;
+function readingTrack(){return $('feed').querySelector('.reading-track')}
+function readingPages(){const track=readingTrack();return track?[...track.children]:[]}
+function visibleNote(){return readingPages()[readingIndex]||null}
+function selectReadingPage(index,animate=true){
+ const track=readingTrack(),pages=readingPages();if(!track||!pages.length)return;
+ readingIndex=Math.max(0,Math.min(pages.length-1,index));
+ track.classList.toggle('is-dragging',!animate);
+ track.style.transform='translate3d('+(-readingIndex*100)+'%,0,0)';
+ pages.forEach((page,i)=>{const active=i===readingIndex;page.inert=!active;page.setAttribute('aria-hidden',String(!active))});
+ if(!animate){void track.offsetWidth;track.classList.remove('is-dragging')}
+ readingBusyUntil=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?performance.now()+280:0;
+ syncReactionDock();requestAnimationFrame(syncReactionDock);
 }
-
+function switchReadingPage(direction){
+ const pages=readingPages(),target=readingIndex+direction;
+ if(!pages.length||target<0||target>=pages.length)return false;
+ setNavHidden(true);selectReadingPage(target,true);return true;
+}
+function buildReadingTrack(list,previousId,positions){
+ const track=el('div','reading-track');
+ list.forEach((n,i)=>track.append(slide(n,i,list.length)));
+ $('feed').replaceChildren(track);
+ const idx=list.findIndex(n=>n.id===previousId);readingIndex=Math.max(0,idx);
+ [...track.children].forEach(page=>{page.scrollTop=positions.get(page.dataset.note)||0});
+ selectReadingPage(readingIndex,false);
+}
+function installReadingGestures(){
+ const feed=$('feed');let wheelTotal=0,wheelTime=0,wheelLockUntil=0;
+ const allowed=()=>feed.classList.contains('immersive-feed')&&!commentSession&&!$('compose').open&&!$('shareCopyDialog').open&&performance.now()>=readingBusyUntil;
+ function resetGesture(){if(!readingGesture)return;const g=readingGesture;readingGesture=null;if(feed.hasPointerCapture(g.id))feed.releasePointerCapture(g.id);if(g.axis==='x')selectReadingPage(readingIndex,true)}
+ feed.addEventListener('pointerdown',e=>{
+  if(!allowed()||!e.isPrimary||!['touch','pen'].includes(e.pointerType)||e.target.closest('button,input,textarea,a,select,label'))return;
+  readingGesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),axis:null,dx:0};
+ });
+ feed.addEventListener('pointermove',e=>{
+  const g=readingGesture;if(!g||g.id!==e.pointerId)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.axis){if(Math.hypot(dx,dy)<12)return;if(Math.abs(dx)>Math.abs(dy)*1.25){g.axis='x';feed.setPointerCapture(e.pointerId);readingTrack()?.classList.add('is-dragging')}else if(Math.abs(dy)>Math.abs(dx)*1.1){readingGesture=null;return}else return}
+  if(g.axis!=='x')return;
+  const track=readingTrack();if(!track){readingGesture=null;return}
+  g.dx=dx;const width=feed.clientWidth||1,edge=(readingIndex===0&&dx>0)||(readingIndex===readingPages().length-1&&dx<0);
+  const drag=edge?dx*.22:Math.max(-width,Math.min(width,dx));
+  track.style.transform='translate3d('+(-readingIndex*width+drag)+'px,0,0)';
+  if(e.cancelable)e.preventDefault();
+ },{passive:false});
+ feed.addEventListener('pointerup',e=>{
+  const g=readingGesture;if(!g||g.id!==e.pointerId)return;
+  readingGesture=null;if(feed.hasPointerCapture(e.pointerId))feed.releasePointerCapture(e.pointerId);
+  if(g.axis!=='x')return;
+  readingSuppressClick=performance.now()+400;
+  const dx=e.clientX-g.x,elapsed=Math.max(1,performance.now()-g.t),width=feed.clientWidth||1;
+  const enough=Math.abs(dx)>=Math.min(86,width*.22)||(Math.abs(dx)>=32&&Math.abs(dx)/elapsed>.35);
+  const direction=dx<0?1:-1;
+  if(!enough||!switchReadingPage(direction))selectReadingPage(readingIndex,true);
+ });
+ feed.addEventListener('pointercancel',resetGesture);
+ feed.addEventListener('lostpointercapture',resetGesture);
+ feed.addEventListener('click',e=>{if(e.detail&&performance.now()<readingSuppressClick){e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
+ feed.addEventListener('wheel',e=>{
+  if(!feed.classList.contains('immersive-feed')||commentSession||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.25)return;
+  e.preventDefault();const now=performance.now();if(now<wheelLockUntil||!allowed())return;
+  if(now-wheelTime>180||Math.sign(e.deltaX)!==Math.sign(wheelTotal))wheelTotal=0;
+  wheelTime=now;wheelTotal+=e.deltaX*(e.deltaMode===1?16:1);
+  if(Math.abs(wheelTotal)>=65){switchReadingPage(wheelTotal>0?1:-1);wheelTotal=0;wheelLockUntil=now+500}
+ },{passive:false});
+ window.addEventListener('blur',resetGesture);
+}
 function currentRecord(){const note=visibleNote();return note?all().find(n=>n.id===note.dataset.note):null}
 function updateGlassTone(dock){
  const r=dock.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -356,7 +426,7 @@ async function shareCurrent(){
 }
 function installReactions(){
  let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;syncReactionDock()})};
- $('feed').addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);$('reactionDock').addEventListener('transitionend',e=>{if(e.propertyName==='bottom')schedule()});
+ $('feed').addEventListener('scroll',schedule,{passive:true,capture:true});window.addEventListener('resize',schedule);$('reactionDock').addEventListener('transitionend',e=>{if(e.propertyName==='bottom')schedule()});
  $('likeLaunch').onclick=()=>{const n=currentRecord();if(n){toggle('liked',n.id);syncReactionDock()}};
  $('shareLaunch').onclick=shareCurrent;
  $('shareCopyClose').onclick=()=>$('shareCopyDialog').close();
@@ -426,12 +496,12 @@ function installCommentDock(){
  if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{if(commentSession)positionCommentDock()});window.visualViewport.addEventListener('scroll',()=>{if(commentSession)positionCommentDock()})}
 }
 
-function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,oldTop=feed.scrollTop;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
+function render(){closeCommentDock();document.body.classList.remove('comment-editing');setNavHidden(false,false);$('feed').classList.remove('is-editing','is-adjusting','is-resizing');const profile=state.view==='profile',search=state.view==='search',immersive=state.view==='feed'||state.view==='following';const feed=$('feed'),oldView=feed.dataset.view,previousId=visibleNote()?.dataset.note,positions=new Map(readingPages().map(p=>[p.dataset.note,p.scrollTop]));readingGesture=null;readingIndex=0;document.body.dataset.profileView=String(profile);document.body.dataset.magazine=String(immersive);document.querySelector('.site').classList.toggle('immersive',immersive);if(profile)syncProfile();feed.classList.toggle('immersive-feed',immersive);feed.dataset.view=state.view;$('mobilebar').hidden=search;$('searchbar').hidden=!search;$('topchoices').hidden=profile;$('profile').hidden=!profile;$('profileTabs').hidden=!profile;
 for(const b of document.querySelectorAll('#topchoices [data-nav]'))b.setAttribute('aria-pressed',b.dataset.nav===state.view);
 for(const b of document.querySelectorAll('.bottom [data-nav]:not([data-nav="write"])'))b.setAttribute('aria-pressed',b.dataset.nav===state.view||(b.dataset.nav==='feed'&&['following','nearby','search'].includes(state.view)));
 document.querySelector('.bottom').dataset.selected=profile?'profile':'feed';
 for(const b of document.querySelectorAll('[data-profile]'))b.setAttribute('aria-pressed',b.dataset.profile===state.profile);
-const list=filtered();$('viewTitle').textContent='大蓝本儿 · '+({feed:'发现',search:'搜索',following:'关注',nearby:'附近',profile:'我'})[state.view];$('count').textContent=list.length+' 条笔记';feed.replaceChildren(...list.map((n,i)=>immersive?slide(n,i,list.length):card(n)));syncCommentLaunch();if(immersive){feed.scrollTop=oldView===state.view?oldTop:0;}$('empty').hidden=!!list.length;$('empty').textContent=({following:'还没有关注的人。关注感兴趣的作者后，就能在这里看到他们的笔记。',nearby:'这个原型不收集地理位置，也没有附近的笔记。',profile:state.profile==='liked'?'还没有赞过的笔记。':'还没有在本机写过笔记。',search:'没找到这类笔记，换个词试试。'})[state.view]||'暂时没有笔记。';
+const list=filtered();$('viewTitle').textContent='大蓝本儿 · '+({feed:'发现',search:'搜索',following:'关注',nearby:'附近',profile:'我'})[state.view];$('count').textContent=list.length+' 条笔记';if(immersive){buildReadingTrack(list,oldView===state.view?previousId:null,oldView===state.view?positions:new Map())}else{feed.replaceChildren(...list.map(card));}syncCommentLaunch();$('empty').hidden=!!list.length;$('empty').textContent=({following:'还没有关注的人。关注感兴趣的作者后，就能在这里看到他们的笔记。',nearby:'这个原型不收集地理位置，也没有附近的笔记。',profile:state.profile==='liked'?'还没有赞过的笔记。':'还没有在本机写过笔记。',search:'没找到这类笔记，换个词试试。'})[state.view]||'暂时没有笔记。';
 }
 
 
@@ -448,31 +518,24 @@ function installDoubleLike(coverNode,copy,like){
   surface.addEventListener('dblclick',e=>{if(interactive(e)||e.sourceCapabilities?.firesTouchEvents)return;const selection=window.getSelection();if(surface===copy&&selection&&!selection.isCollapsed)return;react()});
  }
 }
-let navResizeToken=0;
 function setNavHidden(hidden,preserve=true){
- const body=document.body,feed=$('feed'),nav=document.querySelector('.bottom'),handle=$('navReveal');
+ const body=document.body,feed=$('feed'),nav=document.querySelector('.bottom');
  if(hidden&&!feed.classList.contains('immersive-feed'))return;
  if(body.classList.contains('nav-hidden')===hidden)return;
- const active=preserve&&feed.classList.contains('immersive-feed');
- const top=feed.scrollTop;
- const note=active?[...feed.querySelectorAll('.slide')].find(n=>n.offsetTop+n.offsetHeight>top+1):null;
- const relative=note?top-note.offsetTop:0;
- const token=++navResizeToken;
- if(active)feed.classList.add('is-resizing');
- body.classList.toggle('nav-hidden',hidden);
- nav.inert=hidden;nav.setAttribute('aria-hidden',String(hidden));
- if(note){void feed.clientHeight;feed.scrollTop=note.offsetTop+Math.max(0,Math.min(relative,note.offsetHeight-1))}requestAnimationFrame(syncReactionDock);
- requestAnimationFrame(()=>{requestAnimationFrame(()=>{if(token===navResizeToken)feed.classList.remove('is-resizing')})});
+ const page=preserve?visibleNote():null,top=page?.scrollTop||0;
+ body.classList.toggle('nav-hidden',hidden);nav.inert=hidden;nav.setAttribute('aria-hidden',String(hidden));
+ if(page){void page.clientHeight;page.scrollTop=top}
+ requestAnimationFrame(syncReactionDock);
 }
 function installReadingNav(){
  const feed=$('feed');
  let touch=null,wheelAmount=0,wheelTime=0,wheelDirection=0;
  function allowed(){return feed.classList.contains('immersive-feed')&&!feed.classList.contains('is-editing')&&!document.body.classList.contains('comment-editing')&&!$('compose').open}
- function direction(delta){if(!allowed()||Math.abs(delta)<1)return;const canScroll=delta>0?feed.scrollTop+feed.clientHeight<feed.scrollHeight-8:feed.scrollTop>8;if(canScroll)setNavHidden(true)}
+ function direction(delta){if(!allowed()||Math.abs(delta)<1)return;const page=visibleNote();const canScroll=page&&(delta>0?page.scrollTop+page.clientHeight<page.scrollHeight-8:page.scrollTop>8);if(canScroll)setNavHidden(true)}
  feed.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,button,select')){touch=null;return}const p=e.touches[0];touch={x:p.clientX,y:p.clientY,done:false}},{passive:true});
  feed.addEventListener('touchmove',e=>{if(!touch||touch.done||e.touches.length!==1)return;const p=e.touches[0],dy=touch.y-p.clientY,dx=touch.x-p.clientX;if(Math.abs(dy)>28&&Math.abs(dy)>Math.abs(dx)*1.3){touch.done=true;direction(dy)}},{passive:true});
  feed.addEventListener('touchend',()=>{touch=null},{passive:true});feed.addEventListener('touchcancel',()=>{touch=null},{passive:true});
- feed.addEventListener('wheel',e=>{const now=performance.now(),sign=Math.sign(e.deltaY);if(now-wheelTime>180||sign!==wheelDirection)wheelAmount=0;wheelTime=now;wheelDirection=sign;wheelAmount+=e.deltaY;if(Math.abs(wheelAmount)>32){direction(wheelAmount);wheelAmount=0}},{passive:true});
+ feed.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const now=performance.now(),sign=Math.sign(e.deltaY);if(now-wheelTime>180||sign!==wheelDirection)wheelAmount=0;wheelTime=now;wheelDirection=sign;wheelAmount+=e.deltaY;if(Math.abs(wheelAmount)>32){direction(wheelAmount);wheelAmount=0}},{passive:true});
  $('navReveal').onclick=()=>setNavHidden(false);
  document.addEventListener('keydown',e=>{if(!allowed()||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;if(['ArrowDown','PageDown'].includes(e.key))direction(1);if(['ArrowUp','PageUp'].includes(e.key))direction(-1)});
 }
@@ -509,7 +572,7 @@ function installGlassNav(){
  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(nav);else window.addEventListener('resize',resize);
  resize();
 }
-function navigate(view){closeCommentDock();setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile'){state.profile='mine';setProfileEditing(false)}render();$('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
+function navigate(view){closeCommentDock();setNavHidden(false);if(view==='write'){document.querySelector('.bottom').dataset.selected='write';$('compose').showModal();$('form').elements.title.focus();return}state.view=view;state.query='';$('search').value='';if(view==='profile'){state.profile='mine';setProfileEditing(false)}render();if(readingTrack()){selectReadingPage(0,false);const page=visibleNote();if(page)page.scrollTop=0}else $('feed').scrollTop=0;window.scrollTo(0,0);if(view==='search')$('search').focus()}
 for(const cat of categories)if(cat!=='全部'){const o=el('option','',cat);o.value=cat;$('form').elements.category.add(o)}
 for(const n of document.querySelectorAll('[data-icon]'))n.innerHTML=icons[n.dataset.icon]||'';
 for(const n of document.querySelectorAll('[data-nav]'))n.addEventListener('click',()=>navigate(n.dataset.nav));
@@ -519,9 +582,15 @@ $('searchBack').onclick=()=>navigate('feed');$('searchClear').onclick=()=>{state
 $('closeCompose').onclick=()=>$('compose').close();
 $('compose').addEventListener('close',()=>{document.querySelector('.bottom').dataset.selected=state.view==='profile'?'profile':'feed'});
 $('form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim(),body=String(f.get('body')).trim(),category=String(f.get('category'));if(!title||!body){notice('请填写标题和正文');return}const id='local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);data.mine.unshift({id,title,body,category,kicker:title.slice(0,14),author:'我',likes:0,palette:'cobalt',design:1,ratio:1.23});const ok=persist();e.currentTarget.reset();$('compose').close();navigate('feed');notice(ok?'笔记已保存到本机':'浏览器禁用了存储，刷新后不会保留')});
-installGlassNav();installReadingNav();installCommentDock();installReactions();
+installGlassNav();installReadingNav();installCommentDock();installReactions();installReadingGestures();
 
-document.addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)||commentSession||$('compose').open||$('shareCopyDialog').open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;const f=$('feed');if(!f.classList.contains('immersive-feed'))return;e.preventDefault();const dir=['ArrowDown','PageDown'].includes(e.key)?1:-1;const notes=[...f.querySelectorAll('.slide')],top=f.scrollTop;let idx=notes.findIndex(n=>n.offsetTop+n.offsetHeight>top+2);if(idx<0)return;const current=notes[idx],next=dir>0&&top+f.clientHeight<current.offsetTop+current.offsetHeight-4?Math.min(top+f.clientHeight,current.offsetTop+current.offsetHeight-f.clientHeight):dir<0&&top>current.offsetTop+4?Math.max(current.offsetTop,top-f.clientHeight):notes[Math.max(0,Math.min(notes.length-1,idx+dir))].offsetTop;f.scrollTo({top:next,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+document.addEventListener('keydown',e=>{
+ if(!['ArrowDown','ArrowUp','PageDown','PageUp','ArrowLeft','ArrowRight'].includes(e.key)||commentSession||$('compose').open||$('shareCopyDialog').open||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName||''))return;
+ const page=visibleNote();if(!page)return;e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){switchReadingPage(e.key==='ArrowRight'?1:-1);return}
+ const dir=['ArrowDown','PageDown'].includes(e.key)?1:-1;
+ page.scrollBy({top:dir*page.clientHeight*.85,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
 render();if(location.hash.startsWith('#note-')){const n=all().find(x=>x.id===location.hash.slice(6));if(n)jumpToNote(n.id)}
 })();
 </script></body></html>
